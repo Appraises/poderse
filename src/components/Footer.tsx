@@ -1,0 +1,95 @@
+import Link from "next/link";
+import type { Category } from "@/lib/types";
+
+export default function Footer({ categories }: { categories: Category[] }) {
+  return (
+    <footer className="bg-foreground text-white mt-12">
+      <div className="mx-auto max-w-6xl px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Link href="/" className="inline-flex items-baseline gap-1">
+            <span className="font-serif font-black text-3xl">Poder</span>
+            <span className="bg-brand font-serif font-black text-3xl leading-none px-1.5 pb-0.5">
+              SE
+            </span>
+          </Link>
+          <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
+            Portal de notícias dedicado à política do estado de Sergipe:
+            governo, Assembleia, prefeituras, eleições e justiça.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
+            Editorias
+          </h3>
+          <ul className="space-y-2 text-sm">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  href={`/editoria/${c.slug}`}
+                  className="hover:text-red-300"
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
+            Institucional
+          </h3>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <a href="#" className="hover:text-red-300">
+                Quem somos
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-red-300">
+                Política editorial
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-red-300">
+                Política de privacidade
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-red-300">
+                Anuncie
+              </a>
+            </li>
+            <li>
+              <a href="/feed.xml" className="hover:text-red-300">
+                RSS
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
+            Contato
+          </h3>
+          <ul className="space-y-2 text-sm text-neutral-300">
+            <li>redacao@poderse.com.br</li>
+            <li>comercial@poderse.com.br</li>
+            <li>Aracaju — Sergipe</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-neutral-800">
+        <div className="mx-auto max-w-6xl px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500">
+          <span>© 2026 PoderSE. Todos os direitos reservados.</span>
+          <span>
+            Site de demonstração — pessoas, cargos e fatos citados são
+            fictícios.
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,210 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { RichText } from "@payloadcms/richtext-lexical/react";
+import AdSlot from "@/components/AdSlot";
+import CardNoticia from "@/components/CardNoticia";
+import JsonLd from "@/components/JsonLd";
+import ShareButtons from "@/components/ShareButtons";
+import {
+  getAllArticles,
+  getArticleBySlug,
+  getRelatedArticles,
+} from "@/lib/content";
+import { formatDateTime } from "@/lib/format";
+import { absoluteUrl, SITE_NAME } from "@/lib/site";
+
+export const revalidate = 60;
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const articles = await getAllArticles();
+  return articles.map((article) => ({ slug: article.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await getArticleBySlug(slug);
+  if (!article) return {};
+  const path = `/noticia/${article.slug}`;
+  return {
+    title: article.title,
+    description: article.subtitle,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      url: path,
+      title: article.title,
+      description: article.subtitle,
+      publishedTime: article.publishedAt,
+      authors: [article.author],
+      section: article.categoryName,
+      tags: article.tags,
+      images: [{ url: article.image.src, alt: article.image.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.subtitle,
+      images: [article.image.src],
+    },
+  };
+}
+
+export default async function NoticiaPage({ params }: Props) {
+  const { slug } = await params;
+  const article = await getArticleBySlug(slug);
+  if (!article) notFound();
+
+  const related = await getRelatedArticles(article);
+  const articleUrl = absoluteUrl(`/noticia/${article.slug}`);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "@id": `${articleUrl}#article`,
+              mainEntityOfPage: articleUrl,
+              headline: article.title,
+              description: article.subtitle,
+              image: [absoluteUrl(article.image.src)],
+              datePublished: article.publishedAt,
+              dateModified: article.publishedAt,
+              author: { "@type": "Person", name: article.author },
+              publisher: {
+                "@type": "NewsMediaOrganization",
+                name: SITE_NAME,
+                url: absoluteUrl("/"),
+              },
+              articleSection: article.categoryName,
+              keywords: article.tags.join(", "),
+              inLanguage: "pt-BR",
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Início",
+                  item: absoluteUrl("/"),
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: article.categoryName,
+                  item: absoluteUrl(`/editoria/${article.categorySlug}`),
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: article.title,
+                  item: articleUrl,
+                },
+              ],
+            },
+          ],
+        }}
+      />
+
+      <article className="mx-auto max-w-3xl">
+        {/* Breadcrumb */}
+        <nav className="text-xs text-muted" aria-label="Trilha de navegação">
+          <Link href="/" className="hover:text-brand">
+            Início
+          </Link>
+          {article.categoryName && (
+            <>
+              <span className="mx-1.5">›</span>
+              <Link
+                href={`/editoria/${article.categorySlug}`}
+                className="font-bold uppercase tracking-widest text-brand"
+              >
+                {article.categoryName}
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <h1 className="mt-3 font-serif font-black text-3xl sm:text-[40px] sm:leading-[1.15] leading-tight">
+          {article.title}
+        </h1>
+        <p className="mt-4 text-lg text-muted leading-relaxed">
+          {article.subtitle}
+        </p>
+
+        <div className="mt-5 pb-5 border-b border-rule flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="text-sm">
+            <p className="font-bold">Por {article.author}</p>
+            <time className="text-muted text-xs">
+              Publicado em {formatDateTime(article.publishedAt)}
+            </time>
+          </div>
+          <ShareButtons title={article.title} />
+        </div>
+
+        <figure className="mt-6">
+          <div className="relative aspect-video overflow-hidden bg-neutral-100">
+            <Image
+              src={article.image.src}
+              alt={article.image.alt}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
+          <figcaption className="mt-2 text-xs text-muted">
+            {article.image.caption}{" "}
+            <span className="text-neutral-400">
+              (Foto: {article.image.credit})
+            </span>
+          </figcaption>
+        </figure>
+
+        <div className="rich-text mt-8">
+          <RichText data={article.body} />
+        </div>
+
+        {/* Tags */}
+        <div className="mt-8 flex flex-wrap gap-2">
+          {article.tags.map((tag) => (
+            <span
+              key={tag}
+              className="border border-rule px-3 py-1 text-xs font-bold text-muted"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-8">
+          <AdSlot format="leaderboard" />
+        </div>
+      </article>
+
+      {/* Leia também */}
+      <section className="mx-auto max-w-3xl mt-12">
+        <h2 className="flex items-center gap-3 border-b-2 border-foreground pb-2 mb-5">
+          <span className="bg-brand w-2 h-5" aria-hidden />
+          <span className="text-sm font-black uppercase tracking-widest">
+            Leia também
+          </span>
+        </h2>
+        <div className="grid gap-5 sm:grid-cols-3">
+          {related.map((relatedArticle) => (
+            <CardNoticia key={relatedArticle.slug} article={relatedArticle} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
