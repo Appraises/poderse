@@ -20,14 +20,22 @@ export default function Colunistas({ columnists }: { columnists: Columnist[] }) 
             );
             return (
               <article key={columnist.slug} className="flex gap-3">
-                <span
+                <Link
+                  href={`/colunista/${columnist.slug}`}
                   className={`${columnist.avatarClass} shrink-0 w-12 h-12 rounded-full text-white font-bold flex items-center justify-center`}
-                  aria-hidden
+                  aria-label={`Coluna de ${columnist.name}`}
                 >
                   {columnist.initials}
-                </span>
+                </Link>
                 <div>
-                  <h3 className="font-bold text-sm">{columnist.name}</h3>
+                  <h3 className="font-bold text-sm">
+                    <Link
+                      href={`/colunista/${columnist.slug}`}
+                      className="hover:text-brand transition-colors"
+                    >
+                      {columnist.name}
+                    </Link>
+                  </h3>
                   <p className="text-xs text-muted">{columnist.role}</p>
                   <p className="mt-1.5">
                     {columnist.latestSlug ? (
@@ -38,7 +46,12 @@ export default function Colunistas({ columnists }: { columnists: Columnist[] }) 
                         {title}
                       </Link>
                     ) : (
-                      title
+                      <Link
+                        href={`/colunista/${columnist.slug}`}
+                        className="hover:text-brand transition-colors"
+                      >
+                        {title}
+                      </Link>
                     )}
                   </p>
                 </div>

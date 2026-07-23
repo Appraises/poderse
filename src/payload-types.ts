@@ -67,10 +67,18 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'ad-campaigns': AdCampaign;
+    'ad-metrics': AdMetric;
     articles: Article;
+    'article-views': ArticleView;
+    authors: Author;
+    'breaking-news': BreakingNew;
     categories: Category;
-    columnists: Columnist;
+    'google-ad-metrics': GoogleAdMetric;
     media: Media;
+    'newsletter-campaigns': NewsletterCampaign;
+    'newsletter-deliveries': NewsletterDelivery;
+    subscribers: Subscriber;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,10 +87,18 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'ad-campaigns': AdCampaignsSelect<false> | AdCampaignsSelect<true>;
+    'ad-metrics': AdMetricsSelect<false> | AdMetricsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'article-views': ArticleViewsSelect<false> | ArticleViewsSelect<true>;
+    authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    'breaking-news': BreakingNewsSelect<false> | BreakingNewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    columnists: ColumnistsSelect<false> | ColumnistsSelect<true>;
+    'google-ad-metrics': GoogleAdMetricsSelect<false> | GoogleAdMetricsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'newsletter-campaigns': NewsletterCampaignsSelect<false> | NewsletterCampaignsSelect<true>;
+    'newsletter-deliveries': NewsletterDeliveriesSelect<false> | NewsletterDeliveriesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -93,8 +109,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    homepage: Homepage;
+    settings: Setting;
+  };
+  globalsSelect: {
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -125,59 +147,31 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "articles".
+ * via the `definition` "ad-campaigns".
  */
-export interface Article {
+export interface AdCampaign {
   id: number;
   title: string;
-  slug: string;
-  subtitle: string;
-  category: number | Category;
-  author: string;
-  publishedAt: string;
-  image: number | Media;
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  tags?:
-    | {
-        tag: string;
-        id?: string | null;
-      }[]
-    | null;
+  advertiser: string;
+  slot:
+    | 'home-leaderboard'
+    | 'home-sidebar-rectangle'
+    | 'article-leaderboard'
+    | 'category-sidebar-rectangle'
+    | 'listing-leaderboard';
+  status: 'draft' | 'active' | 'paused' | 'ended';
   /**
-   * Fixa esta matéria como manchete principal. Sem manchete fixada, vale a mais recente.
+   * Google Ads fica preparado para integração futura; hoje o site renderiza banners internos.
    */
-  manchete?: boolean | null;
-  /**
-   * Inclui a matéria no bloco Mais Lidas da home.
-   */
-  maisLida?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  description?: string | null;
-  order?: number | null;
+  provider?: ('internal' | 'google') | null;
+  priority?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  image?: (number | null) | Media;
+  mobileImage?: (number | null) | Media;
+  targetUrl?: string | null;
+  googleAdUnit?: string | null;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -201,20 +195,291 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "columnists".
+ * via the `definition` "ad-metrics".
  */
-export interface Columnist {
+export interface AdMetric {
+  id: number;
+  key: string;
+  campaign: number | AdCampaign;
+  slot:
+    | 'home-leaderboard'
+    | 'home-sidebar-rectangle'
+    | 'article-leaderboard'
+    | 'category-sidebar-rectangle'
+    | 'listing-leaderboard';
+  date: string;
+  impressions: number;
+  clicks: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  /**
+   * Gerado do título; edite se quiser. Não altere após publicar.
+   */
+  slug: string;
+  subtitle: string;
+  category: number | Category;
+  /**
+   * Quem assina a matéria. Repórteres e colunistas ficam vinculados ao próprio perfil.
+   */
+  author: number | Author;
+  /**
+   * Pré-preenchida com o agora. Uma data futura agenda a publicação.
+   */
+  publishedAt: string;
+  /**
+   * Repórteres e colunistas enviam para revisão. Só admin/editor-chefe publica.
+   */
+  editorialStatus: 'draft' | 'review' | 'approved' | 'published';
+  reviewNotes?: string | null;
+  image: number | Media;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Sobrescreve título, descrição e imagem em buscadores e redes sociais. Em branco, usa o título e a linha fina.
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
+  searchText?: string | null;
+  /**
+   * Fallback legado: usado quando a home editável não definir manchete.
+   */
+  manchete?: boolean | null;
+  /**
+   * Fallback manual quando ainda não há audiência suficiente.
+   */
+  maisLida?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
   id: number;
   name: string;
+  /**
+   * Gerado do nome; edite se quiser.
+   */
   slug: string;
+  description?: string | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: number;
+  name: string;
+  /**
+   * Gerado do nome; edite se quiser.
+   */
+  slug: string;
+  /**
+   * Ex.: "Repórter de Eleições", "Colunista — Bastidores do poder".
+   */
   role: string;
+  bio?: string | null;
+  photo?: (number | null) | Media;
   initials: string;
   avatarClass?: ('bg-brand' | 'bg-neutral-800' | 'bg-amber-700' | 'bg-emerald-800') | null;
-  latestTitle: string;
-  latestArticle?: (number | null) | Article;
+  email?: string | null;
+  /**
+   * Aparece no bloco Colunistas da home e ganha página em /colunista/…
+   */
+  isColumnist?: boolean | null;
+  /**
+   * Exibida na home enquanto não houver artigo publicado do colunista.
+   */
+  latestTitle?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-views".
+ */
+export interface ArticleView {
+  id: number;
+  slug: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "breaking-news".
+ */
+export interface BreakingNew {
+  id: number;
+  title: string;
+  article?: (number | null) | Article;
+  /**
+   * Usado quando não houver matéria relacionada. Ex.: /editoria/eleicoes
+   */
+  url?: string | null;
+  active?: boolean | null;
+  priority?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Métricas sincronizadas das plataformas Google. Esta lista fica vazia até configurar as credenciais e rodar a rotina de sync.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "google-ad-metrics".
+ */
+export interface GoogleAdMetric {
+  id: number;
+  key: string;
+  provider: 'adsense' | 'ad-manager' | 'google-ads';
+  date: string;
+  sourceType: 'account' | 'site' | 'ad-unit' | 'campaign' | 'line-item';
+  sourceID?: string | null;
+  sourceName?: string | null;
+  pageViews?: number | null;
+  adRequests?: number | null;
+  matchedAdRequests?: number | null;
+  impressions?: number | null;
+  clicks?: number | null;
+  /**
+   * Percentual retornado pelo Google como valor decimal.
+   */
+  ctr?: number | null;
+  estimatedEarnings?: number | null;
+  rpm?: number | null;
+  currencyCode?: string | null;
+  syncedAt: string;
+  /**
+   * Recorte da linha original retornada pela API do Google.
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-campaigns".
+ */
+export interface NewsletterCampaign {
+  id: number;
+  subject: string;
+  preheader?: string | null;
+  intro?: string | null;
+  articles: (number | Article)[];
+  segment: 'geral' | 'eleicoes' | 'economia' | 'bastidores';
+  status: 'draft' | 'scheduled' | 'sent';
+  scheduledAt?: string | null;
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-deliveries".
+ */
+export interface NewsletterDelivery {
+  id: number;
+  key: string;
+  campaign: number | NewsletterCampaign;
+  subscriber: number | Subscriber;
+  status: 'sent' | 'failed';
+  sentAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  status?: ('pending' | 'active' | 'unsubscribed') | null;
+  segments?: ('geral' | 'eleicoes' | 'economia' | 'bastidores')[] | null;
+  /**
+   * De onde veio o cadastro (ex.: rodapé, editoria).
+   */
+  source?: string | null;
+  confirmToken?: string | null;
+  unsubscribeToken?: string | null;
+  confirmedAt?: string | null;
+  unsubscribedAt?: string | null;
+  lastSentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -225,6 +490,14 @@ export interface Columnist {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Vincula este login ao perfil de autor/colunista. Matérias novas já vêm assinadas por esse perfil.
+   */
+  author?: (number | null) | Author;
+  /**
+   * Administrador gerencia tudo; editor-chefe publica; editor revisa; repórter/colunista produzem; comercial gerencia anúncios.
+   */
+  role: 'admin' | 'editor-chefe' | 'editor' | 'reporter' | 'colunista' | 'comercial';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -269,20 +542,52 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'ad-campaigns';
+        value: number | AdCampaign;
+      } | null)
+    | ({
+        relationTo: 'ad-metrics';
+        value: number | AdMetric;
+      } | null)
+    | ({
         relationTo: 'articles';
         value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'article-views';
+        value: number | ArticleView;
+      } | null)
+    | ({
+        relationTo: 'authors';
+        value: number | Author;
+      } | null)
+    | ({
+        relationTo: 'breaking-news';
+        value: number | BreakingNew;
       } | null)
     | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
     | ({
-        relationTo: 'columnists';
-        value: number | Columnist;
+        relationTo: 'google-ad-metrics';
+        value: number | GoogleAdMetric;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'newsletter-campaigns';
+        value: number | NewsletterCampaign;
+      } | null)
+    | ({
+        relationTo: 'newsletter-deliveries';
+        value: number | NewsletterDelivery;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'users';
@@ -332,6 +637,41 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-campaigns_select".
+ */
+export interface AdCampaignsSelect<T extends boolean = true> {
+  title?: T;
+  advertiser?: T;
+  slot?: T;
+  status?: T;
+  provider?: T;
+  priority?: T;
+  startsAt?: T;
+  endsAt?: T;
+  image?: T;
+  mobileImage?: T;
+  targetUrl?: T;
+  googleAdUnit?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-metrics_select".
+ */
+export interface AdMetricsSelect<T extends boolean = true> {
+  key?: T;
+  campaign?: T;
+  slot?: T;
+  date?: T;
+  impressions?: T;
+  clicks?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles_select".
  */
 export interface ArticlesSelect<T extends boolean = true> {
@@ -341,6 +681,8 @@ export interface ArticlesSelect<T extends boolean = true> {
   category?: T;
   author?: T;
   publishedAt?: T;
+  editorialStatus?: T;
+  reviewNotes?: T;
   image?: T;
   body?: T;
   tags?:
@@ -349,8 +691,60 @@ export interface ArticlesSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  searchText?: T;
   manchete?: T;
   maisLida?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-views_select".
+ */
+export interface ArticleViewsSelect<T extends boolean = true> {
+  slug?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors_select".
+ */
+export interface AuthorsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  role?: T;
+  bio?: T;
+  photo?: T;
+  initials?: T;
+  avatarClass?: T;
+  email?: T;
+  isColumnist?: T;
+  latestTitle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "breaking-news_select".
+ */
+export interface BreakingNewsSelect<T extends boolean = true> {
+  title?: T;
+  article?: T;
+  url?: T;
+  active?: T;
+  priority?: T;
+  startsAt?: T;
+  endsAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -368,16 +762,26 @@ export interface CategoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "columnists_select".
+ * via the `definition` "google-ad-metrics_select".
  */
-export interface ColumnistsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  role?: T;
-  initials?: T;
-  avatarClass?: T;
-  latestTitle?: T;
-  latestArticle?: T;
+export interface GoogleAdMetricsSelect<T extends boolean = true> {
+  key?: T;
+  provider?: T;
+  date?: T;
+  sourceType?: T;
+  sourceID?: T;
+  sourceName?: T;
+  pageViews?: T;
+  adRequests?: T;
+  matchedAdRequests?: T;
+  impressions?: T;
+  clicks?: T;
+  ctr?: T;
+  estimatedEarnings?: T;
+  rpm?: T;
+  currencyCode?: T;
+  syncedAt?: T;
+  raw?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -400,6 +804,87 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-campaigns_select".
+ */
+export interface NewsletterCampaignsSelect<T extends boolean = true> {
+  subject?: T;
+  preheader?: T;
+  intro?: T;
+  articles?: T;
+  segment?: T;
+  status?: T;
+  scheduledAt?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-deliveries_select".
+ */
+export interface NewsletterDeliveriesSelect<T extends boolean = true> {
+  key?: T;
+  campaign?: T;
+  subscriber?: T;
+  status?: T;
+  sentAt?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  status?: T;
+  segments?: T;
+  source?: T;
+  confirmToken?: T;
+  unsubscribeToken?: T;
+  confirmedAt?: T;
+  unsubscribedAt?: T;
+  lastSentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -407,6 +892,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  author?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -463,6 +950,75 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: number;
+  heroArticle?: (number | null) | Article;
+  heroRelated?: (number | Article)[] | null;
+  secondaryArticles?: (number | Article)[] | null;
+  /**
+   * A ordem escolhida aqui define a ordem dos blocos da home.
+   */
+  sectionCategories?: (number | Category)[] | null;
+  tickerMode?: ('latest' | 'breaking') | null;
+  tickerLimit?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  tagline?: string | null;
+  footerDescription?: string | null;
+  whatsapp?: string | null;
+  instagram?: string | null;
+  x?: string | null;
+  youtube?: string | null;
+  redacaoEmail?: string | null;
+  comercialEmail?: string | null;
+  address?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  heroArticle?: T;
+  heroRelated?: T;
+  secondaryArticles?: T;
+  sectionCategories?: T;
+  tickerMode?: T;
+  tickerLimit?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  tagline?: T;
+  footerDescription?: T;
+  whatsapp?: T;
+  instagram?: T;
+  x?: T;
+  youtube?: T;
+  redacaoEmail?: T;
+  comercialEmail?: T;
+  address?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

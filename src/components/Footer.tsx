@@ -1,7 +1,13 @@
 import Link from "next/link";
-import type { Category } from "@/lib/types";
+import type { Category, SiteSettings } from "@/lib/types";
 
-export default function Footer({ categories }: { categories: Category[] }) {
+export default function Footer({
+  categories,
+  settings,
+}: {
+  categories: Category[];
+  settings: SiteSettings;
+}) {
   return (
     <footer className="bg-foreground text-white mt-12">
       <div className="mx-auto max-w-6xl px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -13,8 +19,7 @@ export default function Footer({ categories }: { categories: Category[] }) {
             </span>
           </Link>
           <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
-            Portal de notícias dedicado à política do estado de Sergipe:
-            governo, Assembleia, prefeituras, eleições e justiça.
+            {settings.footerDescription}
           </p>
         </div>
 
@@ -42,24 +47,34 @@ export default function Footer({ categories }: { categories: Category[] }) {
           </h3>
           <ul className="space-y-2 text-sm">
             <li>
-              <a href="#" className="hover:text-red-300">
+              <Link href="/sobre" className="hover:text-red-300">
                 Quem somos
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#" className="hover:text-red-300">
+              <Link href="/politica-editorial" className="hover:text-red-300">
                 Política editorial
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#" className="hover:text-red-300">
+              <Link href="/privacidade" className="hover:text-red-300">
                 Política de privacidade
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#" className="hover:text-red-300">
+              <Link href="/anuncie" className="hover:text-red-300">
                 Anuncie
-              </a>
+              </Link>
+            </li>
+            <li>
+              <Link href="/ultimas" className="hover:text-red-300">
+                Últimas notícias
+              </Link>
+            </li>
+            <li>
+              <Link href="/arquivo" className="hover:text-red-300">
+                Arquivo
+              </Link>
             </li>
             <li>
               <a href="/feed.xml" className="hover:text-red-300">
@@ -74,9 +89,13 @@ export default function Footer({ categories }: { categories: Category[] }) {
             Contato
           </h3>
           <ul className="space-y-2 text-sm text-neutral-300">
-            <li>redacao@poderse.com.br</li>
-            <li>comercial@poderse.com.br</li>
-            <li>Aracaju — Sergipe</li>
+            {settings.contact.redacaoEmail && (
+              <li>{settings.contact.redacaoEmail}</li>
+            )}
+            {settings.contact.comercialEmail && (
+              <li>{settings.contact.comercialEmail}</li>
+            )}
+            {settings.contact.address && <li>{settings.contact.address}</li>}
           </ul>
         </div>
       </div>

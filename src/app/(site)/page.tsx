@@ -68,7 +68,7 @@ export default async function Home() {
         }}
       />
 
-      <NewsTicker articles={data.ticker} />
+      <NewsTicker items={data.ticker} />
 
       <div className="mx-auto max-w-6xl px-4">
         <div className="py-6">
@@ -82,7 +82,7 @@ export default async function Home() {
           ))}
         </section>
 
-        <AdSlot format="leaderboard" />
+        <AdSlot slot="home-leaderboard" format="leaderboard" />
 
         {/* Editorias + sidebar */}
         <div className="py-8 grid gap-10 lg:grid-cols-3">
@@ -97,7 +97,7 @@ export default async function Home() {
           </div>
           <aside className="space-y-8">
             <MaisLidas articles={data.mostRead} />
-            <AdSlot format="rectangle" />
+            <AdSlot slot="home-sidebar-rectangle" format="rectangle" />
             <Newsletter />
           </aside>
         </div>

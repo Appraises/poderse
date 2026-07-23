@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import type { Category } from "@/lib/types";
+import type { Category, SiteSettings } from "@/lib/types";
 
 const emptySubscribe = () => () => {};
 
@@ -21,12 +21,14 @@ function CurrentDate() {
   return <span suppressHydrationWarning>Aracaju, {today}</span>;
 }
 
-const socials = [
-  { label: "WhatsApp", href: "#" },
-  { label: "Instagram", href: "#" },
-  { label: "X", href: "#" },
-  { label: "YouTube", href: "#" },
-];
+function socialLinks(social: SiteSettings["social"]) {
+  return [
+    { label: "WhatsApp", href: social.whatsapp },
+    { label: "Instagram", href: social.instagram },
+    { label: "X", href: social.x },
+    { label: "YouTube", href: social.youtube },
+  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
+}
 
 function SearchForm({ className = "" }: { className?: string }) {
   return (
@@ -55,8 +57,15 @@ function SearchForm({ className = "" }: { className?: string }) {
   );
 }
 
-export default function Header({ categories }: { categories: Category[] }) {
+export default function Header({
+  categories,
+  settings,
+}: {
+  categories: Category[];
+  settings: SiteSettings;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const socials = socialLinks(settings.social);
 
   return (
     <header>
@@ -64,17 +73,21 @@ export default function Header({ categories }: { categories: Category[] }) {
       <div className="bg-foreground text-white text-xs">
         <div className="mx-auto max-w-6xl px-4 h-8 flex items-center justify-between">
           <CurrentDate />
-          <div className="flex items-center gap-4">
-            {socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                className="hover:text-red-300 transition-colors"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
+          {socials.length > 0 && (
+            <div className="flex items-center gap-4">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-red-300 transition-colors"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -89,9 +102,11 @@ export default function Header({ categories }: { categories: Category[] }) {
               SE
             </span>
           </Link>
-          <p className="hidden sm:block text-sm text-muted italic">
-            A política de Sergipe, sem rodeios.
-          </p>
+          {settings.tagline && (
+            <p className="hidden sm:block text-sm text-muted italic">
+              {settings.tagline}
+            </p>
+          )}
         </div>
       </div>
 
@@ -107,6 +122,14 @@ export default function Header({ categories }: { categories: Category[] }) {
             ☰ Editorias
           </button>
           <ul className="hidden md:flex items-center gap-5">
+            <li>
+              <Link
+                href="/ultimas"
+                className="block py-3 text-[13px] font-bold uppercase tracking-wide border-b-2 border-transparent hover:border-brand hover:text-brand transition-colors"
+              >
+                Últimas
+              </Link>
+            </li>
             {categories.map((c) => (
               <li key={c.slug}>
                 <Link
@@ -132,6 +155,15 @@ export default function Header({ categories }: { categories: Category[] }) {
           <div className="md:hidden border-t border-rule px-4 pb-3">
             <SearchForm className="pt-3" />
             <ul>
+              <li>
+                <Link
+                  href="/ultimas"
+                  className="block py-2.5 text-sm font-bold uppercase tracking-wide border-b border-rule hover:text-brand"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Últimas
+                </Link>
+              </li>
               {categories.map((c) => (
                 <li key={c.slug}>
                   <Link

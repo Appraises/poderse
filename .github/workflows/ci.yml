@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Segredo fictício apenas para o build de CI (não é usado em produção).
+      PAYLOAD_SECRET: ci-build-secret-not-for-production
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      DATABASE_URI: file:./poderse.db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes
+        run: npm test
+
+      - name: Tipos gerados do Payload
+        run: npm run check:generated
+
+      - name: Preparar banco de build
+        run: |
+          cp .env.example .env
+          npm run seed
+
+      - name: Build
+        run: npm run build

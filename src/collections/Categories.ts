@@ -1,12 +1,18 @@
 import type { CollectionConfig } from "payload";
+import { isAdmin, isEditorialManager } from "@/lib/access";
+import { formatSlugHook } from "@/lib/slug";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
   labels: { singular: "Editoria", plural: "Editorias" },
   access: {
     read: () => true,
+    create: isEditorialManager,
+    update: isEditorialManager,
+    delete: isAdmin,
   },
   admin: {
+    group: "Redação",
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "order"],
   },
@@ -25,6 +31,8 @@ export const Categories: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      hooks: { beforeValidate: [formatSlugHook("name")] },
+      admin: { description: "Gerado do nome; edite se quiser." },
     },
     {
       name: "description",

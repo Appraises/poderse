@@ -1,1 +1,385 @@
-/* Estilos customizados do painel admin (opcional). */
+/* Tema PoderSE para o painel administrativo — cores da marca do site. */
+
+:root {
+  --poderse-brand: #c4170c;
+  --poderse-brand-dark: #9a1109;
+}
+
+/* Botões primários (Salvar, Criar, Publicar) na cor da marca */
+.btn--style-primary {
+  --color: #fff;
+  background-color: var(--poderse-brand);
+  border-color: var(--poderse-brand);
+  color: #fff;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background-color: var(--poderse-brand-dark);
+    border-color: var(--poderse-brand-dark);
+  }
+}
+
+/* Links do conteúdo em vermelho da marca */
+a:not(.btn):not(.nav__link) {
+  color: var(--poderse-brand);
+
+  &:hover {
+    color: var(--poderse-brand-dark);
+  }
+}
+
+/* Item ativo da navegação lateral */
+.nav__link.active,
+.nav__link:hover {
+  color: var(--poderse-brand);
+}
+
+/* Pílulas de status (ex.: "publicado") e destaques */
+.pill--style-success,
+.status__value {
+  --bg-color: var(--poderse-brand);
+}
+
+/* Realce de foco nos campos com a cor da marca */
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type .rs__control--is-focused {
+  border-color: var(--poderse-brand);
+  box-shadow: 0 0 0 1px var(--poderse-brand);
+}
+
+/* Barra de ações do topo do documento */
+.doc-controls__controls .btn--style-primary {
+  background-color: var(--poderse-brand);
+}
+
+/* Tela de login: um respiro a mais em volta do logo */
+.login__brand {
+  margin-bottom: 1.5rem;
+}
+
+.pse-dashboard {
+  box-sizing: border-box;
+  container-type: inline-size;
+  max-width: 1180px;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(1rem, 2.4vw, 1.5rem) clamp(1rem, 2.6vw, 1.75rem)
+    calc(var(--base) * 3);
+  width: 100%;
+}
+
+.pse-dashboard__hero {
+  align-items: center;
+  background:
+    linear-gradient(135deg, rgba(196, 23, 12, 0.18), transparent 45%),
+    var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: flex;
+  gap: clamp(0.9rem, 2vw, var(--base));
+  justify-content: space-between;
+  margin-bottom: clamp(0.9rem, 2vw, 1.25rem);
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.pse-dashboard__hero h1 {
+  font-size: clamp(2rem, 3vw, 2.7rem);
+  line-height: 1.08;
+  margin: 0 0 0.6rem;
+}
+
+.pse-dashboard__hero p {
+  color: var(--theme-elevation-650);
+  margin: 0;
+  max-width: 760px;
+}
+
+.pse-dashboard__eyebrow {
+  color: var(--poderse-brand);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin: 0 0 0.45rem;
+  text-transform: uppercase;
+}
+
+.pse-dashboard__site-link,
+.pse-dashboard__action {
+  align-items: center;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 6px;
+  color: var(--theme-text) !important;
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 38px;
+  min-width: max-content;
+  padding: 0.55rem 0.8rem;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.pse-dashboard__site-link:hover,
+.pse-dashboard__action:hover {
+  border-color: var(--poderse-brand);
+  color: var(--poderse-brand) !important;
+}
+
+.pse-dashboard__stats {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: clamp(0.9rem, 2vw, 1.25rem);
+  min-width: 0;
+}
+
+.pse-dashboard__stat {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.pse-dashboard__stat span,
+.pse-dashboard__stat small {
+  color: var(--theme-elevation-650);
+  display: block;
+}
+
+.pse-dashboard__stat strong {
+  display: block;
+  font-size: 2rem;
+  line-height: 1;
+  margin: 0.35rem 0;
+}
+
+.pse-dashboard__workflows {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.pse-dashboard__workflow {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.pse-dashboard__workflow-main {
+  min-width: 0;
+}
+
+.pse-dashboard__workflow h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.45rem;
+}
+
+.pse-dashboard__workflow p {
+  color: var(--theme-elevation-650);
+  margin: 0;
+}
+
+.pse-dashboard__workflow-side {
+  border-left: 1px solid var(--theme-elevation-150);
+  min-width: 78px;
+  padding-left: 1rem;
+  text-align: right;
+}
+
+.pse-dashboard__workflow-side strong {
+  display: block;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.pse-dashboard__workflow-side span {
+  color: var(--theme-elevation-650);
+  display: block;
+  font-size: 0.78rem;
+  margin-top: 0.35rem;
+}
+
+.pse-dashboard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.pse-dashboard__action--primary {
+  background: var(--poderse-brand);
+  border-color: var(--poderse-brand);
+  color: #fff !important;
+}
+
+.pse-dashboard__action--primary:hover {
+  background: var(--poderse-brand-dark);
+  border-color: var(--poderse-brand-dark);
+  color: #fff !important;
+}
+
+.pse-google-metrics {
+  box-sizing: border-box;
+  margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
+  min-width: 0;
+  padding: clamp(0.75rem, 1.7vw, 1.25rem) var(--gutter-h)
+    clamp(1rem, 2vw, 1.5rem);
+  width: 100%;
+}
+
+.pse-google-metrics__header {
+  align-items: flex-end;
+  display: flex;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.pse-google-metrics__header h2 {
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  margin: 0;
+}
+
+.pse-google-metrics__header span {
+  color: var(--theme-elevation-650);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.pse-google-metrics__grid {
+  display: grid;
+  gap: clamp(0.9rem, 1.8vw, 1.15rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.pse-google-metrics__card {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.95rem;
+}
+
+.pse-google-metrics__card span,
+.pse-google-metrics__card small {
+  color: var(--theme-elevation-650);
+  display: block;
+}
+
+.pse-google-metrics__card span {
+  font-size: 0.85rem;
+}
+
+.pse-google-metrics__card strong {
+  display: block;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1.08;
+  margin: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+
+.pse-google-metrics__card small {
+  font-size: 0.78rem;
+}
+
+@container (max-width: 1080px) {
+  .pse-dashboard__stats,
+  .pse-dashboard__workflows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pse-dashboard__workflows {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1300px) {
+  .pse-dashboard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pse-dashboard__workflows {
+    grid-template-columns: 1fr;
+  }
+
+  .pse-google-metrics__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 720px) {
+  .pse-dashboard__hero,
+  .pse-dashboard__workflow {
+    display: block;
+  }
+
+  .pse-dashboard__site-link {
+    margin-top: 1rem;
+  }
+
+  .pse-dashboard__stats,
+  .pse-dashboard__workflows {
+    grid-template-columns: 1fr;
+  }
+
+  .pse-dashboard__hero h1 {
+    font-size: clamp(1.8rem, 8vw, 2.2rem);
+  }
+
+  .pse-dashboard__hero p {
+    font-size: 0.95rem;
+  }
+
+  .pse-dashboard__action {
+    flex: 1 1 140px;
+  }
+
+  .pse-dashboard__workflow-side {
+    border-left: 0;
+    border-top: 1px solid var(--theme-elevation-150);
+    margin-top: 1rem;
+    padding-left: 0;
+    padding-top: 1rem;
+    text-align: left;
+  }
+
+  .pse-dashboard__actions {
+    margin-top: 1rem;
+  }
+
+  .pse-google-metrics__header {
+    align-items: flex-start;
+    display: block;
+  }
+
+  .pse-google-metrics__header span {
+    display: block;
+    margin-top: 0.45rem;
+    white-space: normal;
+  }
+
+  .pse-google-metrics__grid {
+    grid-template-columns: 1fr;
+  }
+}

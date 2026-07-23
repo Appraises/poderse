@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import AdSlot from "@/components/AdSlot";
 import CardNoticia from "@/components/CardNoticia";
 import JsonLd from "@/components/JsonLd";
+import RegisterView from "@/components/RegisterView";
 import ShareButtons from "@/components/ShareButtons";
 import {
   getAllArticles,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/content";
 import { formatDateTime } from "@/lib/format";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
+import { slugify } from "@/lib/slug";
 
 export const revalidate = 60;
 
@@ -31,33 +34,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticleBySlug(slug);
   if (!article) return {};
   const path = `/noticia/${article.slug}`;
+  // Campos de SEO por matéria sobrescrevem o padrão (título/linha fina/imagem).
+  const metaTitle = article.metaTitle || article.title;
+  const metaDescription = article.metaDescription || article.subtitle;
+  const ogImage = article.ogImage || article.image.src;
   return {
-    title: article.title,
-    description: article.subtitle,
+    title: metaTitle,
+    description: metaDescription,
     alternates: { canonical: path },
     openGraph: {
       type: "article",
       url: path,
-      title: article.title,
-      description: article.subtitle,
+      title: metaTitle,
+      description: metaDescription,
       publishedTime: article.publishedAt,
       authors: [article.author],
       section: article.categoryName,
       tags: article.tags,
-      images: [{ url: article.image.src, alt: article.image.alt }],
+      images: [{ url: ogImage, alt: article.image.alt }],
     },
     twitter: {
       card: "summary_large_image",
-      title: article.title,
-      description: article.subtitle,
-      images: [article.image.src],
+      title: metaTitle,
+      description: metaDescription,
+      images: [ogImage],
     },
   };
 }
 
 export default async function NoticiaPage({ params }: Props) {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const { isEnabled: isDraft } = await draftMode();
+  const article = await getArticleBySlug(slug, { draft: isDraft });
   if (!article) notFound();
 
   const related = await getRelatedArticles(article);
@@ -65,6 +73,19 @@ export default async function NoticiaPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      {isDraft && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-amber-500 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          <span className="font-bold">
+            Pré-visualização de rascunho — não visível ao público.
+          </span>
+          <a
+            href={`/exit-preview?slug=${article.slug}`}
+            className="font-bold underline hover:text-amber-700"
+          >
+            Sair da pré-visualização
+          </a>
+        </div>
+      )}
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -115,6 +136,8 @@ export default async function NoticiaPage({ params }: Props) {
         }}
       />
 
+      <RegisterView slug={article.slug} />
+
       <article className="mx-auto max-w-3xl">
         {/* Breadcrumb */}
         <nav className="text-xs text-muted" aria-label="Trilha de navegação">
@@ -143,7 +166,19 @@ export default async function NoticiaPage({ params }: Props) {
 
         <div className="mt-5 pb-5 border-b border-rule flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="text-sm">
-            <p className="font-bold">Por {article.author}</p>
+            <p className="font-bold">
+              Por{" "}
+              {article.authorSlug ? (
+                <Link
+                  href={`/autor/${article.authorSlug}`}
+                  className="hover:text-brand"
+                >
+                  {article.author}
+                </Link>
+              ) : (
+                article.author
+              )}
+            </p>
             <time className="text-muted text-xs">
               Publicado em {formatDateTime(article.publishedAt)}
             </time>
@@ -177,17 +212,18 @@ export default async function NoticiaPage({ params }: Props) {
         {/* Tags */}
         <div className="mt-8 flex flex-wrap gap-2">
           {article.tags.map((tag) => (
-            <span
+            <Link
               key={tag}
-              className="border border-rule px-3 py-1 text-xs font-bold text-muted"
+              href={`/tag/${slugify(tag)}`}
+              className="border border-rule px-3 py-1 text-xs font-bold text-muted hover:border-brand hover:text-brand transition-colors"
             >
               {tag}
-            </span>
+            </Link>
           ))}
         </div>
 
         <div className="mt-8">
-          <AdSlot format="leaderboard" />
+          <AdSlot slot="article-leaderboard" format="leaderboard" />
         </div>
       </article>
 

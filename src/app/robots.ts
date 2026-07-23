@@ -10,6 +10,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/api", "/busca"],
       },
     ],
-    sitemap: absoluteUrl("/sitemap.xml"),
+    sitemap: [
+      absoluteUrl("/sitemap.xml"),
+      absoluteUrl("/news-sitemap.xml"),
+    ],
   };
 }

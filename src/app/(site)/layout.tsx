@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Merriweather } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getCategories } from "@/lib/content";
+import Analytics from "@/components/Analytics";
+import CookieConsent from "@/components/CookieConsent";
+import { getCategories, getSettings } from "@/lib/content";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -57,7 +59,10 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const categories = await getCategories();
+  const [categories, settings] = await Promise.all([
+    getCategories(),
+    getSettings(),
+  ]);
 
   return (
     <html
@@ -65,9 +70,11 @@ export default async function SiteLayout({
       className={`${inter.variable} ${merriweather.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header categories={categories} />
+        <Header categories={categories} settings={settings} />
         <main className="flex-1">{children}</main>
-        <Footer categories={categories} />
+        <Footer categories={categories} settings={settings} />
+        <CookieConsent />
+        <Analytics />
       </body>
     </html>
   );

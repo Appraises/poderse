@@ -6,6 +6,18 @@ export interface Category {
   description?: string;
 }
 
+export interface Author {
+  slug: string;
+  name: string;
+  role: string;
+  bio?: string;
+  initials: string;
+  avatarClass: string;
+  isColumnist: boolean;
+  email?: string;
+  photo?: { src: string; alt: string };
+}
+
 export interface Columnist {
   slug: string;
   name: string;
@@ -14,6 +26,11 @@ export interface Columnist {
   avatarClass: string;
   latestTitle: string;
   latestSlug?: string;
+}
+
+export interface TickerItem {
+  title: string;
+  href: string;
 }
 
 export interface ArticleImage {
@@ -32,10 +49,31 @@ export interface Article {
   categorySlug: string;
   categoryName: string;
   author: string;
+  authorSlug?: string;
+  authorRole?: string;
   publishedAt: string;
   image: ArticleImage;
   body: ArticleBody;
   tags: string[];
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: string;
+}
+
+export interface SiteSettings {
+  tagline: string;
+  footerDescription: string;
+  social: {
+    whatsapp?: string;
+    instagram?: string;
+    x?: string;
+    youtube?: string;
+  };
+  contact: {
+    redacaoEmail?: string;
+    comercialEmail?: string;
+    address?: string;
+  };
 }
 
 export interface PaginatedArticles {
@@ -43,4 +81,22 @@ export interface PaginatedArticles {
   page: number;
   totalPages: number;
   totalDocs: number;
+}
+
+export interface ActiveAd {
+  id: number | string;
+  title: string;
+  advertiser: string;
+  provider: "internal" | "google";
+  googleAdUnit?: string;
+  targetUrl?: string;
+  image?: { src: string; alt: string };
+  mobileImage?: { src: string; alt: string };
+}
+
+export interface ArchiveMonth {
+  year: string;
+  month: string;
+  label: string;
+  count: number;
 }

@@ -105,7 +105,7 @@ export default async function EditoriaPage({ params, searchParams }: Props) {
         </div>
         <aside className="space-y-8">
           <MaisLidas articles={mostRead} />
-          <AdSlot format="rectangle" />
+          <AdSlot slot="category-sidebar-rectangle" format="rectangle" />
           <Newsletter />
         </aside>
       </div>
