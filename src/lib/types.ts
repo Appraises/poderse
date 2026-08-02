@@ -4,6 +4,18 @@ export interface Category {
   slug: string;
   name: string;
   description?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImage?: { src: string; alt: string };
+}
+
+export interface Tag {
+  slug: string;
+  name: string;
+  description?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImage?: { src: string; alt: string };
 }
 
 export interface Author {
@@ -16,6 +28,9 @@ export interface Author {
   isColumnist: boolean;
   email?: string;
   photo?: { src: string; alt: string };
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImage?: { src: string; alt: string };
 }
 
 export interface Columnist {
@@ -40,7 +55,7 @@ export interface ArticleImage {
   credit: string;
 }
 
-export type ArticleBody = PayloadArticle["body"];
+export type ArticleBody = NonNullable<PayloadArticle["body"]>;
 
 export interface Article {
   slug: string;
@@ -52,9 +67,12 @@ export interface Article {
   authorSlug?: string;
   authorRole?: string;
   publishedAt: string;
+  updatedAt: string;
+  readingTimeMinutes: number;
   image: ArticleImage;
   body: ArticleBody;
   tags: string[];
+  tagSlugs: string[];
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
@@ -99,4 +117,10 @@ export interface ArchiveMonth {
   month: string;
   label: string;
   count: number;
+}
+
+export interface ArchiveYear {
+  year: string;
+  count: number;
+  months: ArchiveMonth[];
 }

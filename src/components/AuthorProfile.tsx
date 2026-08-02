@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import CardNoticia from "@/components/CardNoticia";
 import Pagination from "@/components/Pagination";
 import type { Article, Author } from "@/lib/types";
@@ -18,8 +19,19 @@ export default function AuthorProfile({
   totalDocs: number;
   basePath: string;
 }) {
+  const kind = author.isColumnist ? "Colunista" : "Autor";
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="mb-4">
+        <Breadcrumbs
+          items={[
+            { label: "Início", href: "/" },
+            { label: kind },
+            { label: author.name },
+          ]}
+        />
+      </div>
       <header className="border-b-2 border-foreground pb-6 mb-6 flex flex-col sm:flex-row gap-5 sm:items-center">
         {author.photo?.src ? (
           <Image
@@ -39,7 +51,7 @@ export default function AuthorProfile({
         )}
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-brand">
-            {author.isColumnist ? "Colunista" : "Autor"}
+            {kind}
           </p>
           <h1 className="mt-1 font-serif font-black text-3xl sm:text-4xl">
             {author.name}

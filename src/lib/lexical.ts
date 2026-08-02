@@ -7,6 +7,9 @@ interface LexicalNode {
   root?: LexicalNode;
 }
 
+const DEFAULT_WORDS_PER_MINUTE = 200;
+const WORD_PATTERN = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
+
 export function lexicalToPlainText(data: unknown): string {
   if (!data || typeof data !== "object") return "";
   const parts: string[] = [];
@@ -20,4 +23,18 @@ export function lexicalToPlainText(data: unknown): string {
   const doc = data as LexicalNode;
   walk(doc.root ?? doc);
   return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+
+export function countWords(text: string): number {
+  return text.match(WORD_PATTERN)?.length ?? 0;
+}
+
+export function estimateReadingTimeMinutes(
+  data: unknown,
+  wordsPerMinute = DEFAULT_WORDS_PER_MINUTE
+): number {
+  const text = typeof data === "string" ? data : lexicalToPlainText(data);
+  const words = countWords(text);
+  if (words === 0) return 1;
+  return Math.max(1, Math.ceil(words / wordsPerMinute));
 }

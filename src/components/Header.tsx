@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { Category, SiteSettings } from "@/lib/types";
@@ -94,13 +95,16 @@ export default function Header({
       {/* Logo */}
       <div className="border-b border-rule">
         <div className="mx-auto max-w-6xl px-4 py-5 flex items-end justify-between">
-          <Link href="/" className="flex items-baseline gap-1 select-none">
-            <span className="font-serif font-black text-4xl tracking-tight">
-              Poder
-            </span>
-            <span className="bg-brand text-white font-serif font-black text-4xl leading-none px-1.5 pb-0.5">
-              SE
-            </span>
+          <Link href="/" className="select-none" aria-label="PoderSE — página inicial">
+            {/* Marca prioritária do manual de identidade visual. */}
+            <Image
+              src="/brand/poderse-logo.svg"
+              alt="PoderSE — Onde o poder vira notícia"
+              width={260}
+              height={55}
+              priority
+              className="h-11 w-auto sm:h-14"
+            />
           </Link>
           {settings.tagline && (
             <p className="hidden sm:block text-sm text-muted italic">

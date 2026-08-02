@@ -23,6 +23,8 @@ export const Users: CollectionConfig = {
     group: "Administração",
     useAsTitle: "email",
     defaultColumns: ["name", "email", "role"],
+    description:
+      "Quem entra no painel (e-mail e senha). Para que a pessoa assine matérias, vincule-a a um Autor no campo “Perfil de autor”.",
   },
   access: {
     create: isAdmin,

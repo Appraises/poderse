@@ -1,6 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { revalidatePath } from "next/cache";
-import { isSiteManager } from "@/lib/access";
+import { adminHasRole, isSiteManager, SITE_MANAGER_ROLES } from "@/lib/access";
 
 function revalidateSite() {
   try {
@@ -21,6 +21,9 @@ export const Settings: GlobalConfig = {
   },
   admin: {
     group: "Home e site",
+    // A leitura é pública (o site consome), mas só quem pode salvar deve ver o
+    // item no menu — caso contrário vira um beco sem saída para o repórter.
+    hidden: ({ user }) => !adminHasRole(user, SITE_MANAGER_ROLES),
   },
   hooks: {
     afterChange: [revalidateSite],

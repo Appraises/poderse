@@ -1,4 +1,8 @@
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import {
+  newsletterClickUrl,
+  newsletterOpenPixelUrl,
+} from "@/lib/newsletterTracking";
 import type {
   Article,
   Category,
@@ -15,8 +19,8 @@ export interface RenderedEmail {
   headers?: Record<string, string>;
 }
 
-const BRAND = "#c4170c";
-const BRAND_DARK = "#9a1109";
+const BRAND = "#cc2600";
+const BRAND_DARK = "#801700";
 const BORDER = "#e5e5e5";
 const MUTED = "#6b7280";
 const TEXT = "#111111";
@@ -138,15 +142,25 @@ function mediaUrl(media: number | Media | null | undefined): string {
   return url ? absoluteUrl(url) : "";
 }
 
-function articleUrl(article: Article): string {
-  return absoluteUrl(`/noticia/${article.slug}`);
+function articleUrl(
+  article: Article,
+  campaignID: string | number,
+  trackingKey?: string
+): string {
+  const publicUrl = absoluteUrl(`/noticia/${article.slug}`);
+  return newsletterClickUrl(trackingKey, publicUrl, campaignID);
 }
 
-function articleHTML(article: Article, index: number) {
+function articleHTML(
+  article: Article,
+  index: number,
+  campaignID: string | number,
+  trackingKey?: string
+) {
   const title = cleanText(article.title);
   const subtitle = cleanText(article.subtitle);
   const category = relationCategoryName(article.category);
-  const href = articleUrl(article);
+  const href = articleUrl(article, campaignID, trackingKey);
   const image = mediaUrl(article.image);
   const featured = index === 0;
 
@@ -181,13 +195,17 @@ function articleHTML(article: Article, index: number) {
   </table>`;
 }
 
-function articlesText(articles: Article[]) {
+function articlesText(
+  articles: Article[],
+  campaignID: string | number,
+  trackingKey?: string
+) {
   return articles
     .map((article, index) =>
       [
         `${index + 1}. ${cleanText(article.title)}`,
         cleanText(article.subtitle),
-        articleUrl(article),
+        articleUrl(article, campaignID, trackingKey),
       ]
         .filter(Boolean)
         .join("\n")
@@ -243,11 +261,13 @@ export function newsletterCampaignEmail({
   subscriber,
   articles,
   unsubscribeUrl,
+  trackingKey,
 }: {
   campaign: NewsletterCampaign;
   subscriber: Subscriber;
   articles: Article[];
   unsubscribeUrl: string;
+  trackingKey?: string;
 }): RenderedEmail {
   const subject = cleanText(campaign.subject) || `Resumo do ${SITE_NAME}`;
   const preheader =
@@ -259,12 +279,20 @@ export function newsletterCampaignEmail({
     timeZone: "America/Sao_Paulo",
   }).format(new Date());
 
+  const openPixel = newsletterOpenPixelUrl(trackingKey);
   const body = `<p style="margin:0 0 8px;font-size:12px;line-height:1.4;color:${MUTED};text-transform:uppercase;letter-spacing:.08em">${escapeHTML(date)}</p>
     ${intro ? paragraphHTML(intro) : paragraphHTML(preheader)}
-    ${articles.map(articleHTML).join("")}
+    ${articles
+      .map((article, index) => articleHTML(article, index, campaign.id, trackingKey))
+      .join("")}
     <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">
       Você recebe este e-mail porque se cadastrou no ${escapeHTML(SITE_NAME)} com ${escapeHTML(subscriber.email)}.
-    </p>`;
+    </p>
+    ${
+      openPixel
+        ? `<img src="${escapeHTML(openPixel)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;opacity:0">`
+        : ""
+    }`;
 
   return {
     subject,
@@ -279,7 +307,7 @@ export function newsletterCampaignEmail({
       subject,
       preheader,
       intro,
-      articlesText(articles),
+      articlesText(articles, campaign.id, trackingKey),
       "",
       `Você recebe este e-mail porque se cadastrou no ${SITE_NAME} com ${subscriber.email}.`,
       `Descadastrar: ${unsubscribeUrl}`,

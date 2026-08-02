@@ -50,7 +50,14 @@ export async function POST(request: Request) {
   });
 
   let sent = 0;
+  let failed = 0;
   for (const campaign of campaigns.docs) {
+    await payload.update({
+      collection: "newsletter-campaigns",
+      id: campaign.id,
+      data: { status: "sending", lastError: null },
+    });
+
     const subscribers = await payload.find({
       collection: "subscribers",
       where: {
@@ -70,20 +77,31 @@ export async function POST(request: Request) {
         where: { key: { equals: key } },
         limit: 1,
       });
-      if (existing.docs.length > 0) continue;
+      const previousDelivery = existing.docs[0];
+      if (previousDelivery?.status === "sent") continue;
 
       try {
-        await sendNewsletterCampaign(campaign, subscriber, articles);
-        await payload.create({
-          collection: "newsletter-deliveries",
-          data: {
-            key,
-            campaign: campaign.id,
-            subscriber: subscriber.id,
-            status: "sent",
-            sentAt: now,
-          },
+        await sendNewsletterCampaign(campaign, subscriber, articles, {
+          trackingKey: key,
         });
+        if (previousDelivery) {
+          await payload.update({
+            collection: "newsletter-deliveries",
+            id: previousDelivery.id,
+            data: { status: "sent", sentAt: now, error: null },
+          });
+        } else {
+          await payload.create({
+            collection: "newsletter-deliveries",
+            data: {
+              key,
+              campaign: campaign.id,
+              subscriber: subscriber.id,
+              status: "sent",
+              sentAt: now,
+            },
+          });
+        }
         await payload.update({
           collection: "subscribers",
           id: subscriber.id,
@@ -91,26 +109,62 @@ export async function POST(request: Request) {
         });
         sent++;
       } catch (err) {
-        await payload.create({
-          collection: "newsletter-deliveries",
-          data: {
-            key,
-            campaign: campaign.id,
-            subscriber: subscriber.id,
-            status: "failed",
-            sentAt: now,
-            error: err instanceof Error ? err.message : "Erro desconhecido",
-          },
-        });
+        const error = err instanceof Error ? err.message : "Erro desconhecido";
+        if (previousDelivery) {
+          await payload.update({
+            collection: "newsletter-deliveries",
+            id: previousDelivery.id,
+            data: { status: "failed", sentAt: now, error },
+          });
+        } else {
+          await payload.create({
+            collection: "newsletter-deliveries",
+            data: {
+              key,
+              campaign: campaign.id,
+              subscriber: subscriber.id,
+              status: "failed",
+              sentAt: now,
+              error,
+            },
+          });
+        }
+        failed++;
       }
     }
+
+    const [sentDeliveries, failedDeliveries] = await Promise.all([
+      payload.count({
+        collection: "newsletter-deliveries",
+        where: {
+          and: [
+            { campaign: { equals: campaign.id } },
+            { status: { equals: "sent" } },
+          ],
+        },
+      }),
+      payload.count({
+        collection: "newsletter-deliveries",
+        where: {
+          and: [
+            { campaign: { equals: campaign.id } },
+            { status: { equals: "failed" } },
+          ],
+        },
+      }),
+    ]);
 
     await payload.update({
       collection: "newsletter-campaigns",
       id: campaign.id,
-      data: { status: "sent", sentAt: now },
+      data: {
+        status: failedDeliveries.totalDocs > 0 ? "failed" : "sent",
+        sentAt: now,
+        sentCount: sentDeliveries.totalDocs,
+        failedCount: failedDeliveries.totalDocs,
+      },
     });
   }
 
-  return Response.json({ ok: true, campaigns: campaigns.docs.length, sent });
+  return Response.json({ ok: true, campaigns: campaigns.docs.length, sent, failed });
 }

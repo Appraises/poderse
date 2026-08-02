@@ -2,7 +2,12 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { buildConfig, type Plugin } from "payload";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import {
+  BlocksFeature,
+  HorizontalRuleFeature,
+  lexicalEditor,
+} from "@payloadcms/richtext-lexical";
+import { embedBlocks } from "./blocks/embeds";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { en } from "@payloadcms/translations/languages/en";
@@ -11,15 +16,21 @@ import sharp from "sharp";
 import { AdCampaigns } from "./collections/AdCampaigns";
 import { AdMetrics } from "./collections/AdMetrics";
 import { Articles } from "./collections/Articles";
+import { ArticleMetricsDaily } from "./collections/ArticleMetricsDaily";
 import { ArticleViews } from "./collections/ArticleViews";
 import { Authors } from "./collections/Authors";
 import { BreakingNews } from "./collections/BreakingNews";
 import { Categories } from "./collections/Categories";
+import { EditorialEvents } from "./collections/EditorialEvents";
+import { EditorialNotifications } from "./collections/EditorialNotifications";
 import { GoogleAdMetrics } from "./collections/GoogleAdMetrics";
 import { Media } from "./collections/Media";
 import { NewsletterCampaigns } from "./collections/NewsletterCampaigns";
 import { NewsletterDeliveries } from "./collections/NewsletterDeliveries";
+import { PushCampaigns } from "./collections/PushCampaigns";
+import { PushSubscriptions } from "./collections/PushSubscriptions";
 import { Subscribers } from "./collections/Subscribers";
+import { Tags } from "./collections/Tags";
 import { Users } from "./collections/Users";
 import { Homepage } from "./globals/Homepage";
 import { Settings } from "./globals/Settings";
@@ -94,6 +105,8 @@ export default buildConfig({
         Logo: "/components/admin/Logo",
         Icon: "/components/admin/Icon",
       },
+      // Navegação própria: ícones e ordem pensada para a redação.
+      Nav: "/components/admin/Nav",
       views: {
         dashboard: {
           Component: "/components/admin/Dashboard",
@@ -101,23 +114,46 @@ export default buildConfig({
       },
     },
   },
+  // A ordem aqui define a ordem dos grupos no menu do painel. Ela segue a
+  // rotina da redação — o que se usa todo dia primeiro, administração por
+  // último. Antes estava alfabética, o que jogava "Comercial" para o topo.
   collections: [
-    AdCampaigns,
-    AdMetrics,
+    // Redação
     Articles,
-    ArticleViews,
-    Authors,
     BreakingNews,
+    EditorialNotifications,
+    EditorialEvents,
     Categories,
-    GoogleAdMetrics,
+    Tags,
+    Authors,
     Media,
+    // Audiência
+    ArticleViews,
+    ArticleMetricsDaily,
+    // Newsletter
+    Subscribers,
     NewsletterCampaigns,
     NewsletterDeliveries,
-    Subscribers,
+    // Notificações
+    PushCampaigns,
+    PushSubscriptions,
+    // Comercial
+    AdCampaigns,
+    AdMetrics,
+    GoogleAdMetrics,
+    // Administração
     Users,
   ],
   globals: [Homepage, Settings],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures,
+      // Vídeo, post de rede social, olho e galeria — o que falta numa matéria
+      // de política (sessão da ALESE em vídeo, declaração no X).
+      BlocksFeature({ blocks: embedBlocks }),
+      HorizontalRuleFeature(),
+    ],
+  }),
   i18n: {
     fallbackLanguage: "pt",
     supportedLanguages: { pt, en },

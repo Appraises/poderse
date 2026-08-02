@@ -1,119 +1,57 @@
 import config from "@payload-config";
 import { getPayload, type Where } from "payload";
+import {
+  mapAd,
+  mapArticle,
+  mapAuthor,
+  mapCategory,
+  mapTag,
+} from "./mappers";
+import { isPublishedDoc, publishedWhere } from "./publishing";
+import {
+  articleMatchesTag,
+  paginateSearchResults,
+  sortArticlesForSearch,
+  type SearchSort,
+} from "./search";
 import { slugify } from "./slug";
 import type {
   AdCampaign as PayloadAdCampaign,
   Article as PayloadArticle,
-  Author as PayloadAuthor,
   Category as PayloadCategory,
-  Media,
 } from "@/payload-types";
 import type {
   ActiveAd,
   ArchiveMonth,
+  ArchiveYear,
   Article,
   Author,
   Category,
   Columnist,
   PaginatedArticles,
   SiteSettings,
+  Tag,
   TickerItem,
 } from "./types";
 
 const db = () => getPayload({ config });
 type AdSlotValue = PayloadAdCampaign["slot"];
 
-function mediaImage(doc: unknown): { src: string; alt: string } | undefined {
-  if (!doc || typeof doc !== "object") return undefined;
-  const media = doc as Media;
-  return { src: media.url ?? "", alt: media.alt ?? "" };
-}
+// Os mapeadores vivem em ./mappers (sem dependência do Payload em runtime)
+// para poderem ser testados isoladamente.
+export {
+  mapAd,
+  mapArticle,
+  mapAuthor,
+  mapCategory,
+  mapTag,
+  mediaImage,
+} from "./mappers";
 
-function mapArticle(doc: PayloadArticle): Article {
-  const category =
-    typeof doc.category === "object" ? doc.category : undefined;
-  const image = typeof doc.image === "object" ? (doc.image as Media) : undefined;
-  const author =
-    typeof doc.author === "object" ? (doc.author as PayloadAuthor) : undefined;
-  const ogImage =
-    doc.meta && typeof doc.meta.image === "object" && doc.meta.image
-      ? (doc.meta.image as Media).url ?? undefined
-      : undefined;
-  return {
-    slug: doc.slug,
-    title: doc.title,
-    subtitle: doc.subtitle,
-    categorySlug: category?.slug ?? "",
-    categoryName: category?.name ?? "",
-    author: author?.name ?? "",
-    authorSlug: author?.slug,
-    authorRole: author?.role ?? undefined,
-    publishedAt: doc.publishedAt,
-    image: {
-      src: image?.url ?? "",
-      alt: image?.alt ?? "",
-      caption: image?.caption ?? "",
-      credit: image?.credit ?? "",
-    },
-    body: doc.body,
-    tags: (doc.tags ?? []).map((t) => t.tag),
-    metaTitle: doc.meta?.title ?? undefined,
-    metaDescription: doc.meta?.description ?? undefined,
-    ogImage,
-  };
-}
-
-function mapCategory(doc: PayloadCategory): Category {
-  return {
-    slug: doc.slug,
-    name: doc.name,
-    description: doc.description ?? undefined,
-  };
-}
-
-function mapAuthor(doc: PayloadAuthor): Author {
-  return {
-    slug: doc.slug,
-    name: doc.name,
-    role: doc.role,
-    bio: doc.bio ?? undefined,
-    initials: doc.initials,
-    avatarClass: doc.avatarClass ?? "bg-brand",
-    isColumnist: Boolean(doc.isColumnist),
-    email: doc.email ?? undefined,
-    photo: mediaImage(doc.photo),
-  };
-}
-
-function mapAd(doc: PayloadAdCampaign): ActiveAd {
-  return {
-    id: doc.id,
-    title: doc.title,
-    advertiser: doc.advertiser,
-    provider: (doc.provider ?? "internal") as "internal" | "google",
-    googleAdUnit: doc.googleAdUnit ?? undefined,
-    targetUrl: doc.targetUrl ?? undefined,
-    image: mediaImage(doc.image),
-    mobileImage: mediaImage(doc.mobileImage),
-  };
-}
-
-function isPublishedDoc(doc: PayloadArticle): boolean {
-  return (
-    doc._status === "published" &&
-    new Date(doc.publishedAt).getTime() <= Date.now()
-  );
-}
-
-function publishedWhere(extra?: Where): Where {
-  const base: Where = {
-    and: [
-      { _status: { equals: "published" } },
-      { publishedAt: { less_than_equal: new Date().toISOString() } },
-    ],
-  };
-  return extra ? { and: [base, extra] } : base;
-}
+// O portão de visibilidade pública vive em ./publishing (sem dependência do
+// Payload) para poder ser testado isoladamente. Reexportado por conveniência
+// de quem já consome esta camada.
+export { isPublishedDoc, publishedWhere } from "./publishing";
 
 async function findArticles(options: {
   where?: Where;
@@ -139,6 +77,47 @@ async function findArticles(options: {
 
 export async function getAllArticles(limit = 100): Promise<Article[]> {
   return (await findArticles({ limit })).articles;
+}
+
+/** Quantas matérias estão publicamente visíveis. Usado para paginar o sitemap. */
+export async function countPublishedArticles(): Promise<number> {
+  const payload = await db();
+  const result = await payload.count({
+    collection: "articles",
+    where: publishedWhere(),
+  });
+  return result.totalDocs;
+}
+
+export interface SitemapEntry {
+  slug: string;
+  publishedAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Página de matérias para o sitemap. Evita `depth` e o mapeamento completo:
+ * só precisamos de slug e data, e o volume aqui cresce sem teto.
+ */
+export async function getArticleSitemapPage(
+  page: number,
+  limit: number
+): Promise<SitemapEntry[]> {
+  const payload = await db();
+  const result = await payload.find({
+    collection: "articles",
+    where: publishedWhere(),
+    limit,
+    page,
+    sort: "-publishedAt",
+    depth: 0,
+    select: { slug: true, publishedAt: true, updatedAt: true },
+  });
+  return result.docs.map((doc) => ({
+    slug: doc.slug,
+    publishedAt: doc.publishedAt ?? doc.updatedAt,
+    updatedAt: doc.updatedAt,
+  }));
 }
 
 async function getPublishedArticleFromRelation(
@@ -325,26 +304,37 @@ export async function getRelatedArticles(
   article: Article,
   limit = 3
 ): Promise<Article[]> {
-  const { articles: sameCategory } = await findArticles({
-    where: {
-      and: [
-        { "category.slug": { equals: article.categorySlug } },
-        { slug: { not_equals: article.slug } },
-      ],
-    },
-    limit,
-  });
-  if (sameCategory.length >= limit) return sameCategory;
+  const candidates = (await getAllArticles(100)).filter(
+    (candidate) => candidate.slug !== article.slug
+  );
+  const tags = new Set(article.tags.map((tag) => slugify(tag)));
 
-  const { articles: fillers } = await findArticles({
-    where: { slug: { not_equals: article.slug } },
-    limit: limit + sameCategory.length,
-  });
-  const merged = [
-    ...sameCategory,
-    ...fillers.filter((f) => !sameCategory.some((s) => s.slug === f.slug)),
-  ];
-  return merged.slice(0, limit);
+  return candidates
+    .map((candidate) => {
+      const tagMatches = candidate.tags.filter((tag) =>
+        tags.has(slugify(tag))
+      ).length;
+      const categoryScore =
+        candidate.categorySlug === article.categorySlug ? 10 : 0;
+      return {
+        article: candidate,
+        score: categoryScore + tagMatches * 4,
+      };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (
+        new Date(b.article.publishedAt).getTime() -
+        new Date(a.article.publishedAt).getTime()
+      );
+    })
+    .map((item) => item.article)
+    .concat(candidates)
+    .filter((candidate, index, all) => {
+      return all.findIndex((item) => item.slug === candidate.slug) === index;
+    })
+    .slice(0, limit);
 }
 
 export async function incrementView(slug: string): Promise<void> {
@@ -423,7 +413,20 @@ export async function getArticlesByCategory(
   return { ...result, page };
 }
 
+export async function getTagBySlug(slug: string): Promise<Tag | undefined> {
+  const payload = await db();
+  const result = await payload.find({
+    collection: "tags",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 1,
+  });
+  return result.docs[0] ? mapTag(result.docs[0]) : undefined;
+}
+
 export async function getTagNameBySlug(tagSlug: string): Promise<string | null> {
+  const canonical = await getTagBySlug(tagSlug);
+  if (canonical) return canonical.name;
   const all = await getAllArticles(1000);
   const bySlug = new Map<string, string>();
   for (const a of all) {
@@ -433,26 +436,43 @@ export async function getTagNameBySlug(tagSlug: string): Promise<string | null> 
 }
 
 export async function getTags(): Promise<string[]> {
-  const all = await getAllArticles(1000);
-  return [...new Set(all.flatMap((a) => a.tags))].sort((a, b) =>
-    a.localeCompare(b, "pt-BR")
-  );
+  const payload = await db();
+  const [tagResult, all] = await Promise.all([
+    payload.find({ collection: "tags", sort: "name", limit: 500, depth: 0 }),
+    getAllArticles(1000),
+  ]);
+  const names = new Map<string, string>();
+  for (const tag of tagResult.docs) names.set(tag.slug, tag.name);
+  for (const article of all) {
+    for (const tag of article.tags) names.set(slugify(tag), tag);
+  }
+  return [...names.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
 export async function getArticlesByTag(
   tagSlug: string,
   page = 1,
   limit = 10
-): Promise<{ tag: string; result: PaginatedArticles } | null> {
-  const original = await getTagNameBySlug(tagSlug);
+): Promise<{ tag: Tag; result: PaginatedArticles } | null> {
+  const tag = await getTagBySlug(tagSlug);
+  const original = tag?.name ?? (await getTagNameBySlug(tagSlug));
   if (!original) return null;
 
-  const result = await findArticles({
-    where: { "tags.tag": { equals: original } },
-    limit,
-    page,
-  });
-  return { tag: original, result: { ...result, page } };
+  const all = await getAllArticles(2000);
+  const filtered = all.filter((article) => articleMatchesTag(article, tagSlug));
+  const paginated = paginateSearchResults(filtered, page, limit);
+  return {
+    tag: tag ?? {
+      slug: tagSlug,
+      name: original,
+    },
+    result: {
+      articles: paginated.items,
+      page,
+      totalDocs: paginated.totalDocs,
+      totalPages: paginated.totalPages,
+    },
+  };
 }
 
 export interface SearchArticleOptions {
@@ -462,9 +482,29 @@ export interface SearchArticleOptions {
   tag?: string;
   from?: string;
   to?: string;
-  sort?: "newest" | "oldest";
+  sort?: SearchSort;
   page?: number;
   limit?: number;
+}
+
+async function articleViewsBySlug(): Promise<Map<string, number>> {
+  const payload = await db();
+  try {
+    const result = await payload.find({
+      collection: "article-views",
+      depth: 0,
+      limit: 2000,
+      overrideAccess: true,
+    });
+    return new Map(
+      result.docs.map((view) => [
+        view.slug,
+        typeof view.count === "number" ? view.count : 0,
+      ])
+    );
+  } catch {
+    return new Map();
+  }
 }
 
 export async function searchArticles(
@@ -476,32 +516,13 @@ export async function searchArticles(
     typeof optionsOrQuery === "string"
       ? { q: optionsOrQuery, page: legacyPage, limit: legacyLimit }
       : optionsOrQuery;
-  const payload = await db();
   const filters: Where[] = [];
-  const term = (options.q ?? "").trim().toLowerCase();
-
-  if (term) {
-    const authorMatches = await payload.find({
-      collection: "authors",
-      where: { name: { like: term } },
-      limit: 20,
-      depth: 0,
-    });
-    const authorIds = authorMatches.docs.map((a) => a.id);
-    const or: Where[] = [{ searchText: { like: term } }];
-    if (authorIds.length > 0) or.push({ author: { in: authorIds } });
-    filters.push({ or });
-  }
 
   if (options.category) {
     filters.push({ "category.slug": { equals: options.category } });
   }
   if (options.author) {
     filters.push({ "author.slug": { equals: options.author } });
-  }
-  if (options.tag) {
-    const tagName = await getTagNameBySlug(options.tag);
-    if (tagName) filters.push({ "tags.tag": { equals: tagName } });
   }
   if (options.from) {
     filters.push({
@@ -514,13 +535,37 @@ export async function searchArticles(
     });
   }
 
-  const result = await findArticles({
-    where: filters.length > 0 ? { and: filters } : undefined,
-    limit: options.limit ?? 10,
-    page: options.page ?? 1,
-    sort: options.sort === "oldest" ? "publishedAt" : "-publishedAt",
-  });
-  return { ...result, page: options.page ?? 1 };
+  const [{ articles }, viewsBySlug] = await Promise.all([
+    findArticles({
+      where: filters.length > 0 ? { and: filters } : undefined,
+      limit: 2000,
+      page: 1,
+      sort: "-publishedAt",
+    }),
+    articleViewsBySlug(),
+  ]);
+
+  const tagFiltered = options.tag
+    ? articles.filter((article) => articleMatchesTag(article, options.tag as string))
+    : articles;
+  const ordered = sortArticlesForSearch(
+    tagFiltered,
+    options.sort ?? "relevance",
+    viewsBySlug,
+    options.q ?? ""
+  );
+  const paginated = paginateSearchResults(
+    ordered,
+    options.page ?? 1,
+    options.limit ?? 10
+  );
+
+  return {
+    articles: paginated.items,
+    page: paginated.page,
+    totalDocs: paginated.totalDocs,
+    totalPages: paginated.totalPages,
+  };
 }
 
 export async function getArticlesByDateRange(
@@ -564,6 +609,24 @@ export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
       }).format(new Date(`${year}-${month}-01T12:00:00-03:00`));
       return { year, month, label, count };
     });
+}
+
+export async function getArchiveYears(): Promise<ArchiveYear[]> {
+  const months = await getArchiveMonths();
+  const years = new Map<string, ArchiveYear>();
+
+  for (const month of months) {
+    const current = years.get(month.year) ?? {
+      year: month.year,
+      count: 0,
+      months: [],
+    };
+    current.count += month.count;
+    current.months.push(month);
+    years.set(month.year, current);
+  }
+
+  return [...years.values()].sort((a, b) => b.year.localeCompare(a.year));
 }
 
 export interface HomepageData {

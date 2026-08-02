@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
-import { RichText } from "@payloadcms/richtext-lexical/react";
 import AdSlot from "@/components/AdSlot";
+import ArticleBody from "@/components/ArticleBody";
 import CardNoticia from "@/components/CardNoticia";
 import JsonLd from "@/components/JsonLd";
 import RegisterView from "@/components/RegisterView";
@@ -14,7 +14,7 @@ import {
   getArticleBySlug,
   getRelatedArticles,
 } from "@/lib/content";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatReadingTime } from "@/lib/format";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { slugify } from "@/lib/slug";
 
@@ -34,20 +34,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticleBySlug(slug);
   if (!article) return {};
   const path = `/noticia/${article.slug}`;
+  const canonical = absoluteUrl(path);
   // Campos de SEO por matéria sobrescrevem o padrão (título/linha fina/imagem).
   const metaTitle = article.metaTitle || article.title;
   const metaDescription = article.metaDescription || article.subtitle;
-  const ogImage = article.ogImage || article.image.src;
+  const ogImage = absoluteUrl(article.ogImage || article.image.src);
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: { canonical: path },
+    alternates: { canonical },
     openGraph: {
       type: "article",
-      url: path,
+      url: canonical,
       title: metaTitle,
       description: metaDescription,
       publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt,
       authors: [article.author],
       section: article.categoryName,
       tags: article.tags,
@@ -98,12 +100,23 @@ export default async function NoticiaPage({ params }: Props) {
               description: article.subtitle,
               image: [absoluteUrl(article.image.src)],
               datePublished: article.publishedAt,
-              dateModified: article.publishedAt,
-              author: { "@type": "Person", name: article.author },
+              dateModified: article.updatedAt,
+              timeRequired: `PT${article.readingTimeMinutes}M`,
+              author: {
+                "@type": "Person",
+                name: article.author,
+                ...(article.authorSlug
+                  ? { url: absoluteUrl(`/autor/${article.authorSlug}`) }
+                  : {}),
+              },
               publisher: {
                 "@type": "NewsMediaOrganization",
                 name: SITE_NAME,
                 url: absoluteUrl("/"),
+                logo: {
+                  "@type": "ImageObject",
+                  url: absoluteUrl("/brand/poderse-selo-512.png"),
+                },
               },
               articleSection: article.categoryName,
               keywords: article.tags.join(", "),
@@ -179,9 +192,11 @@ export default async function NoticiaPage({ params }: Props) {
                 article.author
               )}
             </p>
-            <time className="text-muted text-xs">
-              Publicado em {formatDateTime(article.publishedAt)}
-            </time>
+            <p className="text-muted text-xs">
+              <time>Publicado em {formatDateTime(article.publishedAt)}</time>
+              <span aria-hidden="true"> - </span>
+              <span>{formatReadingTime(article.readingTimeMinutes)}</span>
+            </p>
           </div>
           <ShareButtons title={article.title} />
         </div>
@@ -205,8 +220,8 @@ export default async function NoticiaPage({ params }: Props) {
           </figcaption>
         </figure>
 
-        <div className="rich-text mt-8">
-          <RichText data={article.body} />
+        <div className="mt-8">
+          <ArticleBody data={article.body} />
         </div>
 
         {/* Tags */}

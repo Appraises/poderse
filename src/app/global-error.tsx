@@ -36,7 +36,7 @@ export default function GlobalError({
             onClick={() => unstable_retry()}
             style={{
               marginTop: 16,
-              background: "#c4170c",
+              background: "#cc2600",
               color: "#fff",
               border: 0,
               padding: "10px 20px",

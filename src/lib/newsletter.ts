@@ -30,7 +30,8 @@ export async function sendConfirmationEmail(
 export async function sendNewsletterCampaign(
   campaign: NewsletterCampaign,
   subscriber: Subscriber,
-  articles: Article[]
+  articles: Article[],
+  options: { to?: string; trackingKey?: string } = {}
 ): Promise<void> {
   const payload = await getPayload({ config });
   const unsubscribeUrl = subscriber.unsubscribeToken
@@ -41,10 +42,11 @@ export async function sendNewsletterCampaign(
     subscriber,
     articles,
     unsubscribeUrl,
+    trackingKey: options.trackingKey,
   });
 
   await payload.sendEmail({
-    to: subscriber.email,
+    to: options.to ?? subscriber.email,
     subject: template.subject,
     html: template.html,
     text: template.text,

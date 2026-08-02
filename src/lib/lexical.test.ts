@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { lexicalToPlainText } from "./lexical";
+import {
+  countWords,
+  estimateReadingTimeMinutes,
+  lexicalToPlainText,
+} from "./lexical";
 
 describe("lexicalToPlainText", () => {
   it("extrai o texto de parágrafos aninhados", () => {
@@ -24,5 +28,21 @@ describe("lexicalToPlainText", () => {
     expect(lexicalToPlainText(undefined)).toBe("");
     expect(lexicalToPlainText("texto")).toBe("");
     expect(lexicalToPlainText({})).toBe("");
+  });
+});
+
+describe("reading time", () => {
+  it("conta palavras com acentos, numeros e apostrofos", () => {
+    expect(countWords("Sergipe tem 3 decisoes d'agua hoje")).toBe(6);
+  });
+
+  it("arredonda o tempo de leitura para cima", () => {
+    const text = Array.from({ length: 201 }, (_, i) => `palavra${i}`).join(" ");
+    expect(estimateReadingTimeMinutes(text)).toBe(2);
+  });
+
+  it("usa no minimo um minuto", () => {
+    expect(estimateReadingTimeMinutes("")).toBe(1);
+    expect(estimateReadingTimeMinutes({ root: { children: [] } })).toBe(1);
   });
 });

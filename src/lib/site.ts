@@ -5,6 +5,9 @@ export const SITE_NAME = "PoderSE";
 
 export const SITE_TAGLINE = "Política de Sergipe";
 
+/** Assinatura oficial da marca (manual de identidade visual). */
+export const SITE_SLOGAN = "Onde o poder vira notícia.";
+
 export const SITE_DESCRIPTION =
   "Notícias, bastidores e análises sobre a política do estado de Sergipe: governo, ALESE, prefeituras, eleições e justiça.";
 

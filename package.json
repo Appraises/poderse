@@ -15,6 +15,7 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "check:generated": "payload generate:types && payload generate:importmap && git diff --exit-code -- src/payload-types.ts \"src/app/(payload)/admin/importMap.js\"",
+    "check:seo": "tsx scripts/check-seo.ts",
     "migrate:create": "payload migrate:create",
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status"
@@ -32,13 +33,15 @@
     "payload": "^3.85.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.3",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",

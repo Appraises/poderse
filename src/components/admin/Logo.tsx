@@ -1,41 +1,12 @@
-// Logotipo "Poder SE" exibido no login e no topo do painel, igual ao do site.
+/* eslint-disable @next/next/no-img-element */
+// Marca prioritária exibida no login e no topo do painel. Usa <img> em vez de
+// next/image porque o admin do Payload renderiza fora do pipeline de imagens.
 export default function Logo() {
   return (
-    <div
-      style={{
-        alignItems: "baseline",
-        display: "inline-flex",
-        gap: 4,
-        maxWidth: "100%",
-        minWidth: 0,
-        whiteSpace: "nowrap",
-      }}
-    >
-      <span
-        style={{
-          color: "var(--theme-text, #111)",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          fontSize: 44,
-          fontWeight: 900,
-          letterSpacing: 0,
-        }}
-      >
-        Poder
-      </span>
-      <span
-        style={{
-          background: "#c4170c",
-          color: "#fff",
-          display: "inline-flex",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          fontSize: 44,
-          fontWeight: 900,
-          lineHeight: 1.05,
-          padding: "0 10px 2px",
-        }}
-      >
-        SE
-      </span>
-    </div>
+    <img
+      src="/brand/poderse-logo.svg"
+      alt="PoderSE — Onde o poder vira notícia"
+      style={{ height: 64, maxWidth: "100%", width: "auto" }}
+    />
   );
 }

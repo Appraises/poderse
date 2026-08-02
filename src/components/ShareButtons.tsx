@@ -4,6 +4,19 @@ import { useState, useSyncExternalStore } from "react";
 
 const emptySubscribe = () => () => {};
 
+function shareUrl(url: string, source: string): string {
+  if (!url) return "";
+  try {
+    const next = new URL(url);
+    next.searchParams.set("utm_source", source);
+    next.searchParams.set("utm_medium", "share");
+    next.searchParams.set("utm_campaign", "article_share");
+    return next.toString();
+  } catch {
+    return url;
+  }
+}
+
 export default function ShareButtons({ title }: { title: string }) {
   const url = useSyncExternalStore(
     emptySubscribe,
@@ -14,19 +27,22 @@ export default function ShareButtons({ title }: { title: string }) {
 
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
+  const whatsappUrl = encodeURIComponent(shareUrl(url, "whatsapp"));
+  const xUrl = encodeURIComponent(shareUrl(url, "x"));
+  const facebookUrl = encodeURIComponent(shareUrl(url, "facebook"));
 
   const links = [
     {
       label: "WhatsApp",
-      href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
+      href: `https://wa.me/?text=${encodedTitle}%20${whatsappUrl || encodedUrl}`,
     },
     {
       label: "X",
-      href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+      href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${xUrl || encodedUrl}`,
     },
     {
       label: "Facebook",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      href: `https://www.facebook.com/sharer/sharer.php?u=${facebookUrl || encodedUrl}`,
     },
   ];
 

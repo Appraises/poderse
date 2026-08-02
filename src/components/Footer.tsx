@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Category, SiteSettings } from "@/lib/types";
 
@@ -12,11 +13,15 @@ export default function Footer({
     <footer className="bg-foreground text-white mt-12">
       <div className="mx-auto max-w-6xl px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Link href="/" className="inline-flex items-baseline gap-1">
-            <span className="font-serif font-black text-3xl">Poder</span>
-            <span className="bg-brand font-serif font-black text-3xl leading-none px-1.5 pb-0.5">
-              SE
-            </span>
+          <Link href="/" aria-label="PoderSE — página inicial">
+            {/* Versão monocromática branca, para fundo escuro. */}
+            <Image
+              src="/brand/poderse-logo-branco.png"
+              alt="PoderSE — Onde o poder vira notícia"
+              width={240}
+              height={50}
+              className="h-11 w-auto"
+            />
           </Link>
           <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
             {settings.footerDescription}

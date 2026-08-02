@@ -5,6 +5,7 @@ import { absoluteUrl, SITE_NAME } from "@/lib/site";
 export const revalidate = 300;
 
 const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
+export const NEWS_SITEMAP_LIMIT = 1000;
 
 function escapeXml(value: string): string {
   return value
@@ -16,7 +17,7 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const articles = await getAllArticles(100);
+  const articles = await getAllArticles(NEWS_SITEMAP_LIMIT);
   const cutoff = Date.now() - TWO_DAYS_MS;
   const recent = articles.filter(
     (a) => new Date(a.publishedAt).getTime() >= cutoff

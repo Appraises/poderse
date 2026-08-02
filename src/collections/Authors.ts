@@ -24,6 +24,10 @@ export const Authors: CollectionConfig = {
     group: "Redação",
     useAsTitle: "name",
     defaultColumns: ["name", "role", "isColumnist"],
+    // "Autores" x "Usuários" é a confusão mais comum de quem não é técnico:
+    // um é a assinatura que o leitor vê, o outro é o login.
+    description:
+      "A assinatura que aparece no site: nome, foto e biografia. Para dar acesso ao painel, crie também um Usuário em Administração e vincule ao autor.",
   },
   defaultSort: "name",
   hooks: {
@@ -61,6 +65,29 @@ export const Authors: CollectionConfig = {
       name: "bio",
       label: "Biografia",
       type: "textarea",
+    },
+    {
+      name: "meta",
+      label: "SEO e redes",
+      type: "group",
+      fields: [
+        {
+          name: "title",
+          label: "Título para o Google",
+          type: "text",
+        },
+        {
+          name: "description",
+          label: "Descrição para o Google",
+          type: "textarea",
+        },
+        {
+          name: "image",
+          label: "Imagem de compartilhamento",
+          type: "upload",
+          relationTo: "media",
+        },
+      ],
     },
     {
       name: "photo",

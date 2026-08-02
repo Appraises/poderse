@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import CardNoticia from "@/components/CardNoticia";
+import JsonLd from "@/components/JsonLd";
 import Pagination from "@/components/Pagination";
 import {
   getAuthors,
@@ -7,12 +10,17 @@ import {
   getTags,
   searchArticles,
 } from "@/lib/content";
+import { parsePageParam } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
+import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/structuredData";
 import { slugify } from "@/lib/slug";
+import type { SearchSort } from "@/lib/search";
 
 export const metadata: Metadata = {
   title: "Busca",
   description: "Busque notícias da política sergipana no PoderSE.",
   robots: { index: false },
+  alternates: { canonical: absoluteUrl("/busca") },
 };
 
 interface Props {
@@ -24,14 +32,40 @@ interface Props {
     tag?: string;
     de?: string;
     ate?: string;
-    ordem?: "newest" | "oldest";
+    ordem?: SearchSort;
   }>;
+}
+
+const SORTS: { label: string; value: SearchSort }[] = [
+  { label: "Relevância", value: "relevance" },
+  { label: "Mais recentes", value: "newest" },
+  { label: "Mais antigas", value: "oldest" },
+  { label: "Mais lidas", value: "most-read" },
+];
+
+function cleanSort(value: unknown): SearchSort {
+  return SORTS.some((sort) => sort.value === value)
+    ? (value as SearchSort)
+    : "relevance";
+}
+
+function queryWithout(
+  params: Record<string, string | undefined>,
+  remove: string
+): string {
+  const next = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (key !== remove && value) next.set(key, value);
+  }
+  const query = next.toString();
+  return query ? `/busca?${query}` : "/busca";
 }
 
 export default async function BuscaPage({ searchParams }: Props) {
   const params = await searchParams;
   const q = (params.q ?? "").trim();
-  const page = Math.max(1, Number(params.page) || 1);
+  const page = parsePageParam(params.page);
+  const ordem = cleanSort(params.ordem);
   const hasFilters = Boolean(
     q || params.editoria || params.autor || params.tag || params.de || params.ate
   );
@@ -51,7 +85,7 @@ export default async function BuscaPage({ searchParams }: Props) {
         tag: params.tag,
         from: params.de,
         to: params.ate,
-        sort: params.ordem ?? "newest",
+        sort: ordem,
       })
     : null;
 
@@ -62,13 +96,57 @@ export default async function BuscaPage({ searchParams }: Props) {
     ...(params.tag ? { tag: params.tag } : {}),
     ...(params.de ? { de: params.de } : {}),
     ...(params.ate ? { ate: params.ate } : {}),
-    ...(params.ordem ? { ordem: params.ordem } : {}),
+    ...(ordem !== "relevance" ? { ordem } : {}),
   };
+  const activeParams = { ...extraQuery, ordem };
+  const activeFilters = [
+    q ? { key: "q", label: `Busca: ${q}` } : null,
+    params.editoria
+      ? {
+          key: "editoria",
+          label:
+            categories.find((category) => category.slug === params.editoria)?.name ??
+            params.editoria,
+        }
+      : null,
+    params.autor
+      ? {
+          key: "autor",
+          label: authors.find((author) => author.slug === params.autor)?.name ?? params.autor,
+        }
+      : null,
+    params.tag
+      ? {
+          key: "tag",
+          label: tags.find((tag) => slugify(tag) === params.tag) ?? params.tag,
+        }
+      : null,
+    params.de ? { key: "de", label: `De ${params.de}` } : null,
+    params.ate ? { key: "ate", label: `Até ${params.ate}` } : null,
+  ].filter((item): item is { key: string; label: string } => Boolean(item));
+  const crumbs = [
+    { label: "Início", href: "/" },
+    { label: "Busca" },
+  ];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            collectionPageJsonLd({
+              name: "Busca",
+              description: "Resultados de busca no PoderSE.",
+              path: "/busca",
+            }),
+            breadcrumbJsonLd(crumbs),
+          ],
+        }}
+      />
       <header className="border-b-2 border-foreground pb-4 mb-6">
-        <h1 className="font-serif font-black text-3xl">Busca</h1>
+        <Breadcrumbs items={crumbs} />
+        <h1 className="mt-4 font-serif font-black text-3xl">Busca</h1>
         <form
           action="/busca"
           method="get"
@@ -126,12 +204,15 @@ export default async function BuscaPage({ searchParams }: Props) {
           </select>
           <select
             name="ordem"
-            defaultValue={params.ordem ?? "newest"}
+            defaultValue={ordem}
             className="border border-rule px-3 py-2 text-sm bg-white"
             aria-label="Ordenação"
           >
-            <option value="newest">Mais recentes</option>
-            <option value="oldest">Mais antigas</option>
+            {SORTS.map((sort) => (
+              <option key={sort.value} value={sort.value}>
+                {sort.label}
+              </option>
+            ))}
           </select>
           <label>
             <span className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">
@@ -162,6 +243,27 @@ export default async function BuscaPage({ searchParams }: Props) {
             Buscar
           </button>
         </form>
+
+        {activeFilters.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {activeFilters.map((filter) => (
+              <Link
+                key={filter.key}
+                href={queryWithout(activeParams, filter.key)}
+                className="border border-rule px-3 py-1 text-xs font-bold text-muted hover:border-brand hover:text-brand"
+              >
+                {filter.label} ×
+              </Link>
+            ))}
+            <Link
+              href="/busca"
+              className="px-3 py-1 text-xs font-bold text-brand hover:text-brand-dark"
+            >
+              Limpar filtros
+            </Link>
+          </div>
+        )}
+
         {result && (
           <p className="mt-3 text-sm text-muted" aria-live="polite">
             {result.totalDocs === 0
@@ -177,11 +279,7 @@ export default async function BuscaPage({ searchParams }: Props) {
         <>
           <div className="divide-y divide-rule">
             {result.articles.map((article) => (
-              <CardNoticia
-                key={article.slug}
-                article={article}
-                variant="list"
-              />
+              <CardNoticia key={article.slug} article={article} variant="list" />
             ))}
           </div>
           <div className="mt-6">
@@ -196,15 +294,17 @@ export default async function BuscaPage({ searchParams }: Props) {
       )}
 
       {result && result.articles.length === 0 && (
-        <p className="text-muted py-8">
-          Tente remover algum filtro ou buscar por outro termo.
-        </p>
+        <div className="border border-rule bg-neutral-50 px-5 py-8 text-sm text-muted">
+          Nenhuma matéria bate com estes filtros. Remova um filtro ou tente um
+          termo mais amplo.
+        </div>
       )}
 
       {!result && (
-        <p className="text-muted py-8">
-          Digite um termo ou use os filtros para pesquisar no arquivo do PoderSE.
-        </p>
+        <div className="border border-rule bg-neutral-50 px-5 py-8 text-sm text-muted">
+          Digite um termo ou combine filtros para pesquisar no arquivo do
+          PoderSE.
+        </div>
       )}
     </div>
   );

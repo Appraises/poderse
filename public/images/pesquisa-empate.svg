@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1f2a3d"/>
-      <stop offset="1" stop-color="#3b4a68"/>
+      <stop offset="0" stop-color="#001b43"/>
+      <stop offset="1" stop-color="#03258c"/>
     </linearGradient>
     <pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="28" height="28" fill="none"/>
@@ -16,6 +16,6 @@
     <circle cx="0" cy="4" r="20"/>
     <path d="M -22 -34 l 8 -14 h 28 l 8 14"/>
   </g>
-  <text x="600" y="420" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#ffffff" fill-opacity="0.85">Poder<tspan fill="#ff6b5e">SE</tspan></text>
-  <text x="600" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#ffffff" fill-opacity="0.5">Imagem ilustrativa</text>
+  <text x="600" y="420" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff" fill-opacity="0.85">Poder<tspan fill="#cc2600">SE</tspan></text>
+  <text x="600" y="455" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="17" fill="#ffffff" fill-opacity="0.5">Imagem ilustrativa</text>
 </svg>

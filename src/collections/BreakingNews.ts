@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { revalidatePath } from "next/cache";
-import { isAdmin, isEditorialUser } from "@/lib/access";
+import { canReadBreakingNews, isAdmin, isEditorialUser } from "@/lib/access";
 
 function revalidateSite() {
   try {
@@ -14,7 +14,9 @@ export const BreakingNews: CollectionConfig = {
   slug: "breaking-news",
   labels: { singular: "Última hora", plural: "Última hora" },
   access: {
-    read: () => true,
+    // Mesma lógica das matérias: uma chamada agendada não pode ser lida pela
+    // API antes de entrar no ar. A redação enxerga tudo.
+    read: canReadBreakingNews,
     create: isEditorialUser,
     update: isEditorialUser,
     delete: isAdmin,

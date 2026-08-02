@@ -31,3 +31,10 @@ export function formatDate(iso: string): string {
 export function formatShort(iso: string): string {
   return `${dateFormatter.format(new Date(iso))} ${timeFormatter.format(new Date(iso))}`;
 }
+
+export function formatReadingTime(minutes: number): string {
+  const safeMinutes = Number.isFinite(minutes)
+    ? Math.max(1, Math.ceil(minutes))
+    : 1;
+  return `${safeMinutes} min de leitura`;
+}

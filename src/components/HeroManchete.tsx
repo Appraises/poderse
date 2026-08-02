@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatReadingTime } from "@/lib/format";
 import type { Article } from "@/lib/types";
 
 interface Props {
@@ -50,6 +51,9 @@ export default function HeroManchete({ hero, related }: Props) {
           <p className="mt-2 text-muted text-base sm:text-lg leading-relaxed">
             {hero.subtitle}
           </p>
+          <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted">
+            {formatReadingTime(hero.readingTimeMinutes)}
+          </p>
         </div>
       </article>
 
@@ -66,6 +70,9 @@ export default function HeroManchete({ hero, related }: Props) {
                 {article.title}
               </Link>
             </h2>
+            <p className="mt-2 text-xs text-muted">
+              {formatReadingTime(article.readingTimeMinutes)}
+            </p>
           </article>
         ))}
       </div>

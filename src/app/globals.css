@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
+/* Paleta oficial do Manual de Identidade Visual PoderSE (julho/2026).
+   Os seis tons da marca, mantidos exatamente como especificado. */
 :root {
   --background: #ffffff;
   --foreground: #111111;
-  --brand: #c4170c;
-  --brand-dark: #9a1109;
+
+  /* Marca */
+  --brand: #cc2600; /* vermelho principal */
+  --brand-dark: #801700; /* vinho — hover e realces */
+  --navy: #001b43; /* azul marinho */
+  --royal: #03258c; /* azul royal */
+  --brand-gray: #808080; /* cinza institucional */
+
   --muted: #6b7280;
   --rule: #e5e5e5;
 }
@@ -14,16 +22,19 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
+  --color-navy: var(--navy);
+  --color-royal: var(--royal);
+  --color-brand-gray: var(--brand-gray);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-sora);
   --font-serif: var(--font-merriweather);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sora), system-ui, sans-serif;
 }
 
 /* Corpo de matéria vindo do editor rich text (Lexical) */

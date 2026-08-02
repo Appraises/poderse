@@ -6,10 +6,11 @@ import HeroManchete from "@/components/HeroManchete";
 import JsonLd from "@/components/JsonLd";
 import MaisLidas from "@/components/MaisLidas";
 import Newsletter from "@/components/Newsletter";
+import PushOptIn from "@/components/PushOptIn";
 import NewsTicker from "@/components/NewsTicker";
 import SectionBlock from "@/components/SectionBlock";
-import { getColumnists, getHomepageData } from "@/lib/content";
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { getColumnists, getHomepageData, getSettings } from "@/lib/content";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/structuredData";
 
 export const revalidate = 60;
 
@@ -33,38 +34,14 @@ export default async function Home() {
     );
   }
 
-  const columnists = await getColumnists();
+  const [columnists, settings] = await Promise.all([getColumnists(), getSettings()]);
 
   return (
     <>
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "NewsMediaOrganization",
-              "@id": absoluteUrl("/#organization"),
-              name: SITE_NAME,
-              url: absoluteUrl("/"),
-              description: SITE_DESCRIPTION,
-              areaServed: { "@type": "State", name: "Sergipe" },
-            },
-            {
-              "@type": "WebSite",
-              "@id": absoluteUrl("/#website"),
-              name: SITE_NAME,
-              url: absoluteUrl("/"),
-              publisher: { "@id": absoluteUrl("/#organization") },
-              potentialAction: {
-                "@type": "SearchAction",
-                target: {
-                  "@type": "EntryPoint",
-                  urlTemplate: absoluteUrl("/busca?q={search_term_string}"),
-                },
-                "query-input": "required name=search_term_string",
-              },
-            },
-          ],
+          "@graph": [organizationJsonLd(settings), websiteJsonLd()],
         }}
       />
 
@@ -99,6 +76,7 @@ export default async function Home() {
             <MaisLidas articles={data.mostRead} />
             <AdSlot slot="home-sidebar-rectangle" format="rectangle" />
             <Newsletter />
+            <PushOptIn />
           </aside>
         </div>
       </div>

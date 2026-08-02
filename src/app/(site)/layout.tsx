@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Merriweather } from "next/font/google";
+import { Merriweather, Sora } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Analytics from "@/components/Analytics";
@@ -13,8 +13,10 @@ import {
 } from "@/lib/site";
 import "../globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Sora é a tipografia primária definida no manual de identidade visual.
+const sora = Sora({
+  variable: "--font-sora",
+  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -67,7 +69,7 @@ export default async function SiteLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} ${merriweather.variable} h-full antialiased`}
+      className={`${sora.variable} ${merriweather.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Header categories={categories} settings={settings} />

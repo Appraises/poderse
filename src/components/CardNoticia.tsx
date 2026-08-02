@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/types";
-import { formatShort } from "@/lib/format";
+import { formatReadingTime, formatShort } from "@/lib/format";
 
 interface Props {
   article: Article;
@@ -32,9 +32,11 @@ export default function CardNoticia({ article, variant = "featured" }: Props) {
             {article.title}
           </Link>
         </h3>
-        <time className="mt-1 block text-xs text-muted">
-          {formatShort(article.publishedAt)}
-        </time>
+        <p className="mt-1 text-xs text-muted">
+          <time>{formatShort(article.publishedAt)}</time>
+          <span aria-hidden="true"> - </span>
+          <span>{formatReadingTime(article.readingTimeMinutes)}</span>
+        </p>
       </article>
     );
   }
@@ -61,6 +63,11 @@ export default function CardNoticia({ article, variant = "featured" }: Props) {
               {article.title}
             </Link>
           </h3>
+          <p className="mt-1 text-xs text-muted">
+            <time>{formatShort(article.publishedAt)}</time>
+            <span aria-hidden="true"> - </span>
+            <span>{formatReadingTime(article.readingTimeMinutes)}</span>
+          </p>
         </div>
       </article>
     );
@@ -87,9 +94,11 @@ export default function CardNoticia({ article, variant = "featured" }: Props) {
             {article.title}
           </Link>
         </h3>
-        <time className="mt-1 block text-xs text-muted">
-          {formatShort(article.publishedAt)}
-        </time>
+        <p className="mt-1 text-xs text-muted">
+          <time>{formatShort(article.publishedAt)}</time>
+          <span aria-hidden="true"> - </span>
+          <span>{formatReadingTime(article.readingTimeMinutes)}</span>
+        </p>
       </div>
     </article>
   );

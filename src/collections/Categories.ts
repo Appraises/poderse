@@ -40,6 +40,29 @@ export const Categories: CollectionConfig = {
       type: "textarea",
     },
     {
+      name: "meta",
+      label: "SEO e redes",
+      type: "group",
+      fields: [
+        {
+          name: "title",
+          label: "Título para o Google",
+          type: "text",
+        },
+        {
+          name: "description",
+          label: "Descrição para o Google",
+          type: "textarea",
+        },
+        {
+          name: "image",
+          label: "Imagem de compartilhamento",
+          type: "upload",
+          relationTo: "media",
+        },
+      ],
+    },
+    {
       name: "order",
       label: "Ordem no menu",
       type: "number",
