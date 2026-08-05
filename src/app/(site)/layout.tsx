@@ -6,8 +6,10 @@ import Analytics from "@/components/Analytics";
 import CookieConsent from "@/components/CookieConsent";
 import { getCategories, getSettings } from "@/lib/content";
 import {
+  absoluteUrl,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_SOCIAL_IMAGE_PATH,
   SITE_TAGLINE,
   SITE_URL,
 } from "@/lib/site";
@@ -37,14 +39,23 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "pt_BR",
-    url: "/",
+    url: SITE_URL,
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: absoluteUrl(SITE_SOCIAL_IMAGE_PATH),
+        width: 512,
+        height: 512,
+        alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
+    images: [absoluteUrl(SITE_SOCIAL_IMAGE_PATH)],
   },
   alternates: {
     canonical: "/",

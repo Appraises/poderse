@@ -15,7 +15,11 @@ import {
   getRelatedArticles,
 } from "@/lib/content";
 import { formatDateTime, formatReadingTime } from "@/lib/format";
-import { absoluteUrl, SITE_NAME } from "@/lib/site";
+import {
+  absoluteUrl,
+  SITE_NAME,
+  SITE_SOCIAL_IMAGE_PATH,
+} from "@/lib/site";
 import { slugify } from "@/lib/slug";
 
 export const revalidate = 60;
@@ -38,7 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Campos de SEO por matéria sobrescrevem o padrão (título/linha fina/imagem).
   const metaTitle = article.metaTitle || article.title;
   const metaDescription = article.metaDescription || article.subtitle;
-  const ogImage = absoluteUrl(article.ogImage || article.image.src);
+  const ogImage = absoluteUrl(
+    article.ogImage || article.image.src || SITE_SOCIAL_IMAGE_PATH
+  );
   return {
     title: metaTitle,
     description: metaDescription,
@@ -98,7 +104,9 @@ export default async function NoticiaPage({ params }: Props) {
               mainEntityOfPage: articleUrl,
               headline: article.title,
               description: article.subtitle,
-              image: [absoluteUrl(article.image.src)],
+              image: [
+                absoluteUrl(article.image.src || SITE_SOCIAL_IMAGE_PATH),
+              ],
               datePublished: article.publishedAt,
               dateModified: article.updatedAt,
               timeRequired: `PT${article.readingTimeMinutes}M`,
