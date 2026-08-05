@@ -45,8 +45,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: absoluteUrl(SITE_SOCIAL_IMAGE_PATH),
-        width: 512,
-        height: 512,
+        width: 1200,
+        height: 630,
+        type: "image/png",
         alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
       },
     ],

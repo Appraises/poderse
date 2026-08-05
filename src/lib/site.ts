@@ -13,7 +13,7 @@ export const SITE_DESCRIPTION =
 
 // Imagem padrão usada por WhatsApp, Facebook, X e outras plataformas quando
 // a página não tem uma imagem editorial mais específica.
-export const SITE_SOCIAL_IMAGE_PATH = "/brand/poderse-selo-512.png";
+export const SITE_SOCIAL_IMAGE_PATH = "/brand/poderse-social.png";
 
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).toString();
