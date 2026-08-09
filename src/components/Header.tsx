@@ -72,10 +72,13 @@ export default function Header({
     <header>
       {/* Topbar */}
       <div className="bg-foreground text-white text-xs">
-        <div className="mx-auto max-w-6xl px-4 h-8 flex items-center justify-between">
-          <CurrentDate />
+        <div className="mx-auto max-w-6xl px-4 min-h-8 py-1 flex items-center justify-between gap-4">
+          <span className="sm:hidden">Aracaju</span>
+          <span className="hidden sm:inline">
+            <CurrentDate />
+          </span>
           {socials.length > 0 && (
-            <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-4 whitespace-nowrap">
               {socials.map((s) => (
                 <a
                   key={s.label}
